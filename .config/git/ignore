@@ -46,6 +46,9 @@ tags
 
 **/.claude/settings.local.json
 
+# oh-my-opencode-slim cloned dependency sources (.slim/clonedeps.json stays trackable)
+.slim/clonedeps/
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Credential-shape safety net (cross-repo, applies via core.excludesfile).
 # The dotfiles bare repo overrides core.excludesfile to .dotfiles/ignore,
