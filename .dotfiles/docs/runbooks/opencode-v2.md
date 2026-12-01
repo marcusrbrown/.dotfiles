@@ -59,11 +59,11 @@ or retargets a symlink; if `~/.o2h` is a real file or directory it aborts. Rollb
 git --git-dir=$HOME/.dotfiles --work-tree=$HOME fetch origin main
 git --git-dir=$HOME/.dotfiles --work-tree=$HOME merge --ff-only origin/main
 
-~/.config/opencode2/bin/opencode2 --version     # expect 2.4.2
+~/.config/opencode2/bin/opencode2 --version     # expect 2.4.3
 
 exec zsh -l                                      # new PATH; or open a new terminal
 command -v opencode                              # expect ~/.config/opencode2/bin/opencode
-opencode --version                               # expect 2.4.2
+opencode --version                               # expect 2.4.3
 harness --version                                # expect @fro.bot/harness base:1.19.5 ...
 ```
 
@@ -99,8 +99,9 @@ cp "$d"/package.json "$d"/package-lock.json .
 `2.3.2`, regenerate the lock (above), merge, then run the update commands. Change only the pin: reverting the whole
 update drops `allowScripts`, and npm 12 then installs a stub binary.
 
-The 2.4 migrations only add a table, and `experimental.part_rows: false` keeps 2.4 from writing the rows that make
-2.3.2 duplicate message content, so the profile database stays usable on 2.3.2.
+The 2.4 migrations add tables and indexes and remove no data, and older 2.x binaries skip migrations they don't know.
+`experimental.part_rows: false` keeps 2.4 from writing the rows that make 2.3.2 duplicate message content, so the
+profile database stays usable after pinning back.
 
 ## Roll back
 
