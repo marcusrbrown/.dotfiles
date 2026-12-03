@@ -3,8 +3,7 @@
   "plugin": [
     "@cortexkit/opencode-anthropic-auth@2.17.1",
     "@cortexkit/opencode-openai-auth@1.23.6",
-    "@fro.bot/systematic@3.39.0",
-    "oh-my-opencode-slim@3.0.7",
+    "@fro.bot/systematic@3.40.1",
     "@cortexkit/opencode-magic-context@0.49.93",
     "@cortexkit/aft-opencode@0.68.1",
     "metacogs@0.4.1"
@@ -44,6 +43,13 @@
     },
     "explore": {
       "disable": true
+    },
+    "fast-generic": {
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-5-5",
+      "variant": "low", // drop this line if your OpenCode version rejects `variant` on an agent
+      "description": "Routine mechanical command work: git reconnaissance, commits, and no-edit validation (lint, typecheck, tests, builds).",
+      "prompt": "You are a fast generic execution agent for routine mechanical command work. Run requested shell commands, inspect results, and report concise outcomes. Prefer small single-purpose commands. Separate state changes from readback, use temporary files for multiline bodies instead of nested shell quoting, and verify supported CLI fields or endpoints before querying. Stop immediately when scoped status or diff shows there is nothing to do. Keep commit/PR creation, monitoring/merge, and local cleanup as separate steps. For git commits, inspect git status, git diff, and recent log first; stage only intended files; avoid secrets; preserve repository commit-message style; never amend, rebase, reset --hard, clean, push, force-push, delete branches, or perform destructive history operations unless the user explicitly requested that exact operation. Do not edit code or make architecture/design decisions."
     }
   },
   "compaction": {

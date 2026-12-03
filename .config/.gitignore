@@ -35,6 +35,7 @@
 /opencode/profiles/*
 !/opencode/profiles/default/
 /opencode/skills/superpowers
+/opencode/slim-rollback
 /opencode/anthropic-auth*.json
 /opencode/antigravity-accounts.json
 /opencode/package-lock.json
