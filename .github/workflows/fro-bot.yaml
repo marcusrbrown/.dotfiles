@@ -379,7 +379,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Fro Bot
-        uses: fro-bot/agent@c1e055a1de5a87c7dd5369081d9750581676dbef # v0.159.0
+        uses: fro-bot/agent@287d00d66c486c9773e6300e0f073ab508445317 # v0.161.0
         env:
           OPENCODE_PROMPT_ARTIFACT: 'true'
           PROMPT: >-
