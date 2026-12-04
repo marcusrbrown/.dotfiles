@@ -50,6 +50,7 @@ _.path = ["{{ env.HOME }}/.config/opencode2/bin"]
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
+minimum_release_age_excludes = ["npm:@marcusrbrown/infra"]
 
 [settings.npm]
 bun = true
