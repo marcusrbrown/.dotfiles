@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-opus-5-5",
   "plugins": [
     "@cortexkit/opencode-anthropic-auth@2.17.1",
     "@cortexkit/opencode-openai-auth@1.23.10",
