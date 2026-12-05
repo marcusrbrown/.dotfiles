@@ -6,7 +6,7 @@
     "@fro.bot/opencode-plugin@0.3.10",
     "@fro.bot/systematic@3.40.2",
     "oh-my-opencode-slim@3.0.7",
-    "@cortexkit/opencode-magic-context@0.49.93",
+    "@cortexkit/opencode-magic-context@0.49.96",
     "@cortexkit/aft-opencode@0.68.1",
     "metacogs@0.4.1"
   ],
