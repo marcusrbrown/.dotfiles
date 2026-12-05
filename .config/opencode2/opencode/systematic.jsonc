@@ -344,5 +344,7 @@
     "councillor-gamma": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
   },
 
-  "orchestrator_routing_file": "~/.config/opencode2/opencode/orchestrator-routing.md"
+  // Systematic accepts an absolute path or `~/...`, with `~` the sandbox HOME. run.sh copies v1's
+  // file to that location at launch, so v1 stays the single source.
+  "orchestrator_routing_file": "~/.config/opencode/orchestrator-routing.md"
 }

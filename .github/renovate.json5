@@ -35,10 +35,7 @@
     {
       customType: 'regex',
       description: 'Update pinned npm schema versions in OpenCode config files.',
-      managerFilePatterns: [
-        '/(^|/)\\.config/opencode/oh-my-opencode-slim\\.jsonc$/',
-        '/(^|/)\\.config/opencode2/opencode/oh-my-opencode-slim\\.jsonc$/'
-      ],
+      managerFilePatterns: ['/(^|/)\\.config/opencode/oh-my-opencode-slim\\.jsonc$/'],
       matchStrings: [
         'https://unpkg\\.com/(?<depName>oh-my-opencode-slim)@(?<currentValue>\\d+\\.\\d+\\.\\d+(?:[-+][a-z0-9.-]+)?)/oh-my-opencode-slim\\.schema\\.json'
       ],

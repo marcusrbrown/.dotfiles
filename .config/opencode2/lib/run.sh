@@ -27,10 +27,13 @@
 # content differs, so a plugin that rewrites its config in place edits the profile copy, never a
 # tracked file; the next launch restores the tracked content. Two sources:
 #   1. $CONF_SRC/opencode and $CONF_SRC/cortexkit: config specific to v2.
-#   2. v1's tracked tree, $HOME/.config/opencode: AGENTS.md, commands/, skills/ and the
-#      oh-my-opencode-slim/*.md prompt appends only. Files removed from v1's commands/ or
-#      skills/ are removed from the profile copy of those two directories (nothing else is
-#      ever deleted). v1's own config, auth, state and node_modules are never read.
+#   2. v1's tracked tree, $HOME/.config/opencode: AGENTS.md, commands/, skills/ and
+#      orchestrator-routing.md only. Files removed from v1's commands/ or skills/ are removed
+#      from the profile copy of those two directories (nothing else is ever deleted). v1's own
+#      config, auth, state and node_modules are never read.
+#      orchestrator-routing.md goes to $PROFILE_HOME/.config/opencode/, not the config dir:
+#      Systematic reads `orchestrator_routing_file` as an absolute path or `~/...`, and `~` is the
+#      sandbox HOME. v1's systematic.jsonc names the same `~/.config/opencode/...` path.
 # Profile files with no source counterpart (auth, plugin state, *.local.jsonc) are never touched.
 #
 # Short HOME: macOS caps a unix-socket path at 103 bytes (SUN_LEN). Biome's daemon socket lives
@@ -128,11 +131,11 @@ if [ -d "$V1_CONF" ]; then
       prune_tree "$V1_CONF/$sub" "$PROFILE/config/opencode/$sub"
     fi
   done
-  for f in "$V1_CONF"/oh-my-opencode-slim/*.md; do
-    if [ -f "$f" ]; then sync_one "$f" "$PROFILE/config/opencode/oh-my-opencode-slim/$(basename "$f")"; fi
-  done
+  if [ -f "$V1_CONF/orchestrator-routing.md" ]; then
+    sync_one "$V1_CONF/orchestrator-routing.md" "$PROFILE_HOME/.config/opencode/orchestrator-routing.md"
+  fi
 else
-  printf 'opencode2: warning: %s not found; AGENTS.md, commands and skills are not synced\n' "$V1_CONF" >&2
+  printf 'opencode2: warning: %s not found; AGENTS.md, commands, skills and orchestrator-routing.md are not synced\n' "$V1_CONF" >&2
 fi
 
 # git expands ~ from $HOME (the sandbox), so ~-based settings in the real config would
