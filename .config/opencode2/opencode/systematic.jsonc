@@ -11,7 +11,7 @@
   // Default routing when a repository expresses no preference. A project's own
   // `profile` overrides this selection, and when it does, the profile named here
   // is not applied at all.
-  "profile": "direct",
+  "profile": "mixed",
 
   // NOTHING IS SET AT TOP LEVEL ON PURPOSE. A project-defined bundle is advisory
   // per field and per level: it supplies a field only where no user-sourced value
@@ -23,7 +23,7 @@
   "profiles": {
     // Straight to the vendors, no gateway in front. This is the selection every
     // repository gets unless it names another.
-    "direct": {
+    "mixed": {
       "categories": {
         "design": {
           "model": "openai/gpt-6.1-terra",
@@ -74,8 +74,275 @@
         "systematic-implementer": {
           "model": "anthropic/claude-sonnet-5-5",
           "variant": "high"
+        },
+
+        "orchestrator": { "model": "anthropic/claude-opus-5-5", "variant": "high" },
+        "oracle": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
+        "councillor": { "model": "openai/gpt-6.2-sol" },
+        "explorer": { "model": "anthropic/claude-haiku-5-5" },
+        "designer": { "model": "openai/gpt-6.2-sol", "variant": "high" },
+        "fixer": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
+      }
+    },
+
+    // Differs from mixed: orchestrator, oracle, explorer, fixer.
+    "openai": {
+      "categories": {
+        "design": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "document-review": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "research": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "review": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "workflow": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
         }
+      },
+      "agents": {
+        "adversarial-document-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "adversarial-reviewer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "connections-researcher": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "feasibility-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "repo-research-analyst": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "spec-flow-analyzer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "systematic-implementer": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+
+        "orchestrator": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
+        "oracle": { "model": "openai/gpt-6.2-astra", "variant": "medium" },
+        "councillor": { "model": "openai/gpt-6.2-sol" },
+        "explorer": { "model": "openai/gpt-6-luna" },
+        "designer": { "model": "openai/gpt-6.2-sol", "variant": "high" },
+        "fixer": { "model": "openai/gpt-6.1-terra", "variant": "high" }
+      }
+    },
+
+    // Differs from mixed: orchestrator, oracle, explorer, designer.
+    "mixed-astra": {
+      "categories": {
+        "design": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "document-review": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "research": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "review": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "workflow": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        }
+      },
+      "agents": {
+        "adversarial-document-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "adversarial-reviewer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "connections-researcher": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "feasibility-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "repo-research-analyst": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "spec-flow-analyzer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "systematic-implementer": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+
+        "orchestrator": { "model": "openai/gpt-6.2-astra", "variant": "medium" },
+        "oracle": { "model": "anthropic/claude-opus-5-5", "variant": "xhigh" },
+        "councillor": { "model": "openai/gpt-6.2-sol" },
+        "explorer": { "model": "openai/gpt-6.1-terra" },
+        "designer": { "model": "anthropic/claude-opus-5-5", "variant": "high" },
+        "fixer": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
+      }
+    },
+
+    // Differs from mixed: orchestrator.
+    "mixed-fable": {
+      "categories": {
+        "design": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "document-review": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "research": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "review": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "workflow": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        }
+      },
+      "agents": {
+        "adversarial-document-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "adversarial-reviewer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "connections-researcher": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "feasibility-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "repo-research-analyst": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "spec-flow-analyzer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "systematic-implementer": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+
+        "orchestrator": { "model": "anthropic/claude-fable-5-2", "variant": "medium" },
+        "oracle": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
+        "councillor": { "model": "openai/gpt-6.2-sol" },
+        "explorer": { "model": "anthropic/claude-haiku-5-5" },
+        "designer": { "model": "openai/gpt-6.2-sol", "variant": "high" },
+        "fixer": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
+      }
+    },
+
+    // Differs from mixed: orchestrator, oracle, designer, fixer.
+    "mixed-sol": {
+      "categories": {
+        "design": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "document-review": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "research": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "review": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "workflow": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        }
+      },
+      "agents": {
+        "adversarial-document-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "adversarial-reviewer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "connections-researcher": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "feasibility-reviewer": {
+          "model": "openai/gpt-6.1-terra",
+          "variant": "high"
+        },
+        "repo-research-analyst": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+        "spec-flow-analyzer": {
+          "model": "openai/gpt-6.2-sol",
+          "variant": "high"
+        },
+        "systematic-implementer": {
+          "model": "anthropic/claude-sonnet-5-5",
+          "variant": "high"
+        },
+
+        "orchestrator": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
+        "oracle": { "model": "anthropic/claude-opus-5-5", "variant": "xhigh" },
+        "councillor": { "model": "openai/gpt-6.2-sol" },
+        "explorer": { "model": "anthropic/claude-haiku-5-5" },
+        "designer": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" },
+        "fixer": { "model": "openai/gpt-6.1-terra", "variant": "high" }
       }
     }
-  }
+  },
+
+  "council_seats": {
+    "councillor-alpha": { "model": "anthropic/claude-opus-5-5", "variant": "high" },
+    "councillor-beta": { "model": "openai/gpt-6.2-sol", "variant": "high" },
+    "councillor-gamma": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
+  },
+
+  "orchestrator_routing_file": "~/.config/opencode2/opencode/orchestrator-routing.md"
 }
