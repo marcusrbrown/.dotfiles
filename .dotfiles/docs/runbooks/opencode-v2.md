@@ -28,10 +28,11 @@ Tooling that reads the v1 database needs `harness`: `mise run opencode:doctor` (
 ## What is tracked
 
 - `.config/opencode2/opencode/`, `.config/opencode2/cortexkit/` — v2 config (`opencode.json`,
-  `oh-my-opencode-slim.jsonc`, `systematic.jsonc`, `cli.json`, `aft.jsonc`, `magic-context.jsonc`), shaped like
-  `profile/config/`.
-- `AGENTS.md`, `commands/`, `skills/` and `oh-my-opencode-slim/*.md` are shared with v1: the launcher copies them from
-  `~/.config/opencode/` and deletes profile files that no longer exist there. Nothing else of v1's is read.
+  `systematic.jsonc`, `cli.json`, `aft.jsonc`, `magic-context.jsonc`), shaped like `profile/config/`.
+- `AGENTS.md`, `commands/` and `skills/` are shared with v1: the launcher copies them from `~/.config/opencode/`
+  and deletes profile files that no longer exist there. `orchestrator-routing.md` is shared too, but lands at
+  `~/.o2h/.config/opencode/orchestrator-routing.md`: Systematic resolves `orchestrator_routing_file` against the
+  sandbox `$HOME` (`~/`) or an absolute path, never against the config directory. Nothing else of v1's is read.
 - `.config/opencode2/package.json` + `package-lock.json` — the exact `@opencode/cli` pin. Renovate watches it
   (no automerge). `allowScripts` in `package.json` approves that one package's install script; npm 12 skips every
   dependency install script that is not approved.
