@@ -394,6 +394,7 @@ jobs:
           github-token: ${{ secrets.FRO_BOT_PAT }}
           model: ${{ vars.FRO_BOT_MODEL }}
           opencode-config: ${{ secrets.OPENCODE_CONFIG }}
+          systematic-config: ${{ vars.FRO_BOT_SYSTEMATIC_CONFIG }}
           prompt: ${{ env.PROMPT }}
           isolate-agent: true
           trace-endpoint: https://traces.fro.bot/marcusrbrown/v1/traces
