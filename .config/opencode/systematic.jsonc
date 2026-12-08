@@ -274,69 +274,6 @@
       }
     },
 
-    // Differs from mixed: oracle, councillor, designer.
-    "mixed-go": {
-      "categories": {
-        "design": {
-          "model": "openai/gpt-6.1-terra",
-          "variant": "high"
-        },
-        "document-review": {
-          "model": "anthropic/claude-sonnet-5-5",
-          "variant": "high"
-        },
-        "research": {
-          "model": "openai/gpt-6.1-terra",
-          "variant": "high"
-        },
-        "review": {
-          "model": "openai/gpt-6.1-terra",
-          "variant": "high"
-        },
-        "workflow": {
-          "model": "anthropic/claude-sonnet-5-5",
-          "variant": "high"
-        }
-      },
-      "agents": {
-        "adversarial-document-reviewer": {
-          "model": "openai/gpt-6.1-terra",
-          "variant": "high"
-        },
-        "adversarial-reviewer": {
-          "model": "openai/gpt-6.2-sol",
-          "variant": "high"
-        },
-        "connections-researcher": {
-          "model": "anthropic/claude-sonnet-5-5",
-          "variant": "high"
-        },
-        "feasibility-reviewer": {
-          "model": "openai/gpt-6.1-terra",
-          "variant": "high"
-        },
-        "repo-research-analyst": {
-          "model": "anthropic/claude-sonnet-5-5",
-          "variant": "high"
-        },
-        "spec-flow-analyzer": {
-          "model": "openai/gpt-6.2-sol",
-          "variant": "high"
-        },
-        "systematic-implementer": {
-          "model": "anthropic/claude-sonnet-5-5",
-          "variant": "high"
-        },
-
-        "orchestrator": { "model": "anthropic/claude-opus-5-5", "variant": "high" },
-        "oracle": { "model": "opencode-go/qwen4-max", "variant": "max" },
-        "councillor": { "model": "opencode-go/deepseek-v4-pro", "variant": "high" },
-        "explorer": { "model": "anthropic/claude-haiku-5-5" },
-        "designer": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" },
-        "fixer": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
-      }
-    },
-
     // Differs from mixed: orchestrator, oracle, designer, fixer.
     "mixed-sol": {
       "categories": {
@@ -404,8 +341,9 @@
   "council_seats": {
     "councillor-alpha": { "model": "anthropic/claude-opus-5-5", "variant": "high" },
     "councillor-beta": { "model": "openai/gpt-6.2-sol", "variant": "high" },
-    "councillor-gamma": { "model": "opencode-go/qwen4-max", "variant": "high" }
+    "councillor-gamma": { "model": "anthropic/claude-sonnet-5-5", "variant": "high" }
   },
 
+  // Systematic accepts an absolute path or `~/...`.
   "orchestrator_routing_file": "~/.config/opencode/orchestrator-routing.md"
 }
