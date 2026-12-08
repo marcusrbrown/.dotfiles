@@ -31,16 +31,11 @@
 /mcp/**/memory.json
 /mise/.env.local
 /NuGet/
-/opencode/.oh-my-opencode-slim
 /opencode/plugins/superpowers.js
-/opencode/profiles/*
-!/opencode/profiles/default/
 /opencode/skills/superpowers
-/opencode/slim-rollback
 /opencode/anthropic-auth*.json
 /opencode/antigravity-accounts.json
 /opencode/package-lock.json
-/opencode/oh-my-openagent.json.*
 /opencode/openai-auth*.json
 /opencode/service.json
 /opencode/tui-preferences.jsonc
