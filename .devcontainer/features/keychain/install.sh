@@ -33,7 +33,7 @@ check_packages() {
 export DEBIAN_FRONTEND=noninteractive
 
 # renovate: datasource=github-releases packageName=danielrobbins/keychain
-KEYCHAIN_VERSION=3.0.10
+KEYCHAIN_VERSION=3.0.11
 
 # Install dependencies
 check_packages curl python3
