@@ -20,6 +20,10 @@ binary: `opencode` is the `@opencode/cli` package, and the v1 `harness` install 
 scripts, which leaves a ~230-byte stub that exits 1. `bun_args = "--trust"` covers the Bun installer this config
 selects (`[settings.npm] bun = true`); `allow_builds` covers the aube, npm and pnpm installers. Keep both.
 
+On a machine that still has v1 data, move it out of `~/.local/share/opencode` before anything else. Run the
+steps in this order: move the data, then `mise install`, then run `opencode`. v2 converts a v1-schema
+`opencode.db` at its default path in place on first start.
+
 Check an install:
 
 ```sh
@@ -71,6 +75,7 @@ Provider credentials live in the `credential` table of `opencode.db`.
 
   ```sh
   umask 077
+  mkdir -p ~/.config/infra
   sed -n -E 's/^(export[[:space:]]+)?CONTEXT7_API_KEY=//p' ~/.env | tail -n 1 | tr -d "\"'\r\n" > ~/.config/infra/context7.token
   ```
 
