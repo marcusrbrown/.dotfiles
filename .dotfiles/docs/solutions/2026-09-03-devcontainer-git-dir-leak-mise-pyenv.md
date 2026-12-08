@@ -151,4 +151,3 @@ An unmatched marker is worse than no marker: it looks managed during review whil
 ## Related Issues
 
 - [PR #2488](https://github.com/marcusrbrown/.dotfiles/pull/2488) — the fix
-- `docs/solutions/2026-08-25-bun-sqlite-readonly-opencode-ci-failures.md` — also a defect that reproduced only on CI and not locally, found by isolating the environment difference rather than by reading the error

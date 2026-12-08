@@ -1,8 +1,0 @@
-{
-  "dependencies": {
-    "@opencode/cli": "2.4.5"
-  },
-  "allowScripts": {
-    "@opencode/cli": true
-  }
-}

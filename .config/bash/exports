@@ -392,7 +392,9 @@ export OMO_DISABLE_POSTHOG=1
 
 # OpenCode
 
+export OPENCODE_DISABLE_CLAUDE_CODE=1
 export OPENCODE_DISABLE_FFF=1
+export OPENCODE_DISABLE_MODELS_FETCH=1
 export OPENCODE_ENABLE_EXA=true
 export OPENCODE_ENABLE_PARALLEL=true
 export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS=true
@@ -416,13 +418,6 @@ fi
 # Local tools and utilities
 
 prepend_to_path "$HOME/.local/bin"
-
-# OpenCode v2: this directory provides `opencode` (and `opencode2`) and must stay ahead of the
-# mise shims, which provide v1 `opencode`/`harness`. `harness` stays the v1 rollback.
-# macOS only: the launcher hardcodes /opt/homebrew and /usr/bin/env.
-if [[ "$HOST_OS" == "darwin" ]]; then
-    prepend_to_path "$HOME/.config/opencode2/bin"
-fi
 
 # Clean up
 

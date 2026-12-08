@@ -15,10 +15,9 @@
     },
     "opencode": {
       "model": "anthropic/claude-sonnet-5-5",
-      "variant": "medium",
-      "fallback_models": ["opencode-go/deepseek-v4.1-flash"]
+      "variant": "medium"
     },
-    "pi": { "model": "anthropic/claude-sonnet-5-5", "fallback_models": ["opencode-go/deepseek-v4.1-flash"] }
+    "pi": { "model": "anthropic/claude-sonnet-5-5" }
   },
   "dreamer": {
     "inject_docs": false,
@@ -54,7 +53,6 @@
     },
     "opencode": {
       "model": "anthropic/claude-sonnet-5-5",
-      "fallback_models": ["opencode-go/deepseek-v4.1-flash"],
       "tasks": {
         "maintain-docs": {
           "model": "anthropic/claude-opus-5-5",
@@ -64,7 +62,6 @@
     },
     "pi": {
       "model": "anthropic/claude-sonnet-5-5",
-      "fallback_models": ["opencode-go/deepseek-v4.1-flash"],
       "tasks": {
         "maintain-docs": {
           "model": "anthropic/claude-opus-5-5",
