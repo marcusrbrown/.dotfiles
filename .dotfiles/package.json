@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "devDependencies": {
-    "@opencode-ai/sdk": "1.19.6",
     "@types/bun": "1.4.5",
     "prettier": "3.10.2",
     "typescript": "7.0.2"

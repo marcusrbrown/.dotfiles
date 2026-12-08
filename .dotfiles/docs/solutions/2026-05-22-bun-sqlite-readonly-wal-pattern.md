@@ -109,9 +109,7 @@ URI filenames only mean anything when SQLite's URI handling is enabled. Where it
 
 `{ readonly: true }` maps to `SQLITE_OPEN_READONLY` and carries the guarantee on its own. Layers 2-4 below are unaffected.
 
-One caveat if you adopt layer 2 elsewhere: `PRAGMA query_only=ON` also blocks temp tables. It is right here, because the probe in layer 4 depends on `CREATE TEMP TABLE` being rejected — but it will break a read-only connection that builds temp tables for analysis. `opencode-doctor.ts` omits it for exactly that reason.
-
-See [`2026-08-25-bun-sqlite-readonly-opencode-ci-failures.md`](2026-08-25-bun-sqlite-readonly-opencode-ci-failures.md).
+One caveat if you adopt layer 2 elsewhere: `PRAGMA query_only=ON` also blocks temp tables. It is right here, because the probe in layer 4 depends on `CREATE TEMP TABLE` being rejected — but it will break a read-only connection that builds temp tables for analysis. A reader that builds temp tables for analysis has to omit it.
 
 ## What this does not protect against
 
@@ -127,9 +125,5 @@ The `busy_timeout` + per-query retry combination handles the realistic failure m
 
 ## References
 
-- Origin plan: `docs/plans/2026-05-22-001-feat-local-ollama-distillation-plan.md`
-- Brainstorm: `docs/brainstorms/2026-05-21-local-ollama-distillation-requirements.md`
-- Implementation: `.config/opencode/scripts/ollama-distill.ts`
-- Tests: `.config/opencode/scripts/ollama-distill.test.ts` (read-only verification, schema-missing-column, SQLITE_BUSY retry scenarios)
 - Bun SQLite docs: <https://bun.sh/docs/api/sqlite>
 - Magic Context memories: 3667 (OpenCode SQLite schema), 3668 (part types + canonical SQL)

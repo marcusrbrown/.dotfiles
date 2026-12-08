@@ -98,23 +98,6 @@ jobs:
         with:
           bun-version: 1.4.5
 
-      - name: Verify lsof is available
-        run: command -v lsof
-
-      - name: Run opencode-doctor tests
-        working-directory: .config/opencode/scripts
-        # Tests needing a real OpenCode server binary skip themselves when none
-        # resolves, so no runner is installed and no name filter is needed here.
-        run: bun test opencode-doctor.test.ts
-
-      - name: Run ollama-distill tests
-        working-directory: .config/opencode/scripts
-        run: bun test ollama-distill.test.ts
-
-      - name: Run cache-plateau tests
-        working-directory: .config/opencode/scripts
-        run: bun test cache-plateau.test.ts
-
       - name: Run Claude settings-sync tests
         working-directory: .claude/scripts
         run: bun test settings-sync.test.ts
