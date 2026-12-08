@@ -58,7 +58,7 @@ filesystem must match the documented root. A matching project hash is
 corroboration only and is never authority. Any mismatch, symlink ambiguity,
 missing sentinel, or changed layout aborts.
 
-Do not use `opencode-doctor` for offline preflight: it may auto-spawn
+Do not use an OpenCode command for offline preflight: it may auto-spawn
 OpenCode. An AFT diagnostic is permitted only when the installed diagnostic's
 behavior is proven non-spawning. Otherwise use filesystem/process metadata
 only, or abort. The preflight is read-only and is not an authorization step.
@@ -94,7 +94,7 @@ only after both legacy targets have been quarantined.
 This block defines the exact roots, rejects symlinks or unexpected types,
 checks the migration sentinel and protected shared-root directories, and prints
 BSD-macOS `stat`, `du -shx`, and `df -h` evidence. It does not call
-`opencode-doctor` and does not modify data.
+OpenCode and does not modify data.
 
 ```zsh
 offline_preflight() {
@@ -549,4 +549,3 @@ After Phase 2:
 ## Sources
 
 - [Implementation plan](../plans/2026-07-22-001-fix-aft-legacy-index-cleanup-plan.md)
-- [`opencode-doctor` reference](../opencode-doctor.md)

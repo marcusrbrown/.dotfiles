@@ -129,13 +129,10 @@ which is nonzero when the Keychain items are absent.
 
 ## Authenticate
 
-OpenCode is invoked through the `harness` wrapper; `opencode` is not on `PATH`.
-
 ```bash
 cd <work-repo>                 # config is project-scoped
-harness mcp auth <name>
-harness mcp list               # expect: connected
-harness mcp debug <name>       # on failure
+opencode mcp auth <name>
+opencode mcp list              # expect: connected
 ```
 
 Run from the directory whose config defines the server. Start a fresh shell if you
@@ -193,5 +190,5 @@ checking `${#VAR}` is non-zero, or by calling a tool that requires identity.
 3. If no DCR: create the OAuth app, store credentials in Keychain, export from
    `~/.zshrc.local`, reference with `{env:VAR}`.
 4. Pin `oauth.scope` from the server's advertised `scopes_supported`.
-5. `harness mcp auth <name>` → `harness mcp list`.
+5. `opencode mcp auth <name>` → `opencode mcp list`.
 6. Update the table above.

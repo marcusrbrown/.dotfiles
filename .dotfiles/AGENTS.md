@@ -65,9 +65,9 @@ negation. Four non-obvious failure modes:
    !/dir/*.ext
    ```
 4. **A per-directory `.gitignore` beats the excludesfile.** For example
-   `.config/opencode/.gitignore` ignores `package.json`, `bun.lock`, and
-   `node_modules` throughout that subtree, so files there can never be tracked no
-   matter what negations are added here.
+   `.config/.gitignore` ignores `/opencode/anthropic-auth*.json`,
+   `/opencode/service.json` and `/opencode/*.local.jsonc`, so files matching those
+   can never be tracked no matter what negations are added here.
 
 The file is deliberately **not** named `.gitignore`: that name inside `.dotfiles/`
 would also be read as an ordinary per-directory ignore file, re-anchoring `/*` and
@@ -127,7 +127,6 @@ mise run install         # install mise-managed tools
 mise run typecheck       # type-check both Bun script projects
 mise run ignore:audit    # assert the allowlist has no dead negations
 mise run claude:settings # merge the tracked Claude settings template into the local file
-mise run opencode:doctor # inspect OpenCode config and metadata (v1 only)
 ```
 
 `mise run typecheck` and `mise run format`/`format-check` need a one-time
@@ -139,17 +138,18 @@ auto-discovered. Subdirectories map to `:` (`mise/tools/install` →
 `$HOME`, or template variables, and silently ignores relative paths in global
 config.
 
-## OpenCode binaries
+## OpenCode
 
-`opencode` is **v2**, launched through the isolated wrapper in `.config/opencode2/bin/`
-(PATH-first, before the mise shims). `harness` is **v1** and the rollback. Tooling that
-reads the v1 DB (`opencode:doctor`, `opencode:cache-plateau`, `distill`) needs `harness`.
-See `docs/runbooks/opencode-v2.md`.
+`opencode` is OpenCode **v2**, installed by mise (`npm:@opencode/cli`, exact pin) and run
+directly on the standard XDG paths: config in `.config/opencode` and `.config/cortexkit`, data in
+`~/.local/share/opencode`. There is no wrapper, sandbox HOME or second binary. A mise install of
+`@opencode/cli` without its install-script approval leaves a ~230-byte stub instead of the real
+~236 MB binary. See `docs/runbooks/opencode-v2.md`.
 
 ## Scripts and tests
 
 Bun + TypeScript utilities live under the **owning tool's** config directory:
-`.config/opencode/scripts/` for OpenCode tooling, `.claude/scripts/` for Claude
+`.config/opencode/scripts/` (today only the allowlist audit), `.claude/scripts/` for Claude
 tooling. Do not mix them.
 
 Each script has a `<name>.test.ts` beside it. Run one suite from its own directory:
@@ -163,9 +163,8 @@ failures and defeats runner summaries.
 
 Type-checking notes:
 
-- The pinned toolchain (`typescript`, `@types/bun`, `@opencode-ai/sdk`) lives in
-  `.dotfiles/package.json`, not beside the scripts, because of the nested
-  `.gitignore` described above. Both `tsconfig.json` files reach it via a
+- The pinned toolchain (`typescript`, `@types/bun`, `prettier`) lives in
+  `.dotfiles/package.json`, not beside the scripts. Both `tsconfig.json` files reach it via a
   config-relative `typeRoots`.
 - **Verifying from a different working directory does not prove CI-cleanliness.**
   Module resolution walks up from the _file's_ directory, so an unrelated
@@ -188,7 +187,9 @@ and `mise run claude:settings`, whose merge preserves target-only keys precisely
 machine-local state survives a sync.
 
 Machine-specific values belong in `*.local` files (for example `~/.zshrc.local`),
-which are ignored. Never commit credentials, tokens, private keys, or paths
+which are ignored. OpenCode secrets are untracked files read through `{file:...}`
+(`~/.config/infra/*.token`); plugin auth and state stay beside the config and are ignored by
+`.config/.gitignore`. Never commit credentials, tokens, private keys, or paths
 containing a username.
 
 `gitleaks` runs as a pre-commit hook via `core.hooksPath`; the global
