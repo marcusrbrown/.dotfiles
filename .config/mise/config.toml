@@ -29,7 +29,7 @@ ast-grep = "0.45.3"
 "npm:@github/copilot" = "1.0.121"
 # The @opencode/cli install script fetches the native binary; without it the install leaves a ~230-byte stub.
 # `bun_args` trusts it for the Bun installer (`npm.bun`), `allow_builds` for the others (aube, npm, pnpm).
-"npm:@opencode/cli" = { version = "2.4.5", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
+"npm:@opencode/cli" = { version = "2.5.0", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
 "npm:@openai/codex" = "0.165.0"
 "npm:agent-browser" = "0.45.0"
 "npm:skills" = "1.10.1"

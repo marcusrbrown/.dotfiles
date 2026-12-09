@@ -13,7 +13,7 @@ binary: `opencode` is the `@opencode/cli` package, and the v1 `harness` install 
 `.config/mise/config.toml` pins the package exactly:
 
 ```toml
-"npm:@opencode/cli" = { version = "2.4.5", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
+"npm:@opencode/cli" = { version = "2.5.0", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
 ```
 
 `@opencode/cli` fetches its native binary in an install script. The mise npm backend skips dependency install
@@ -90,6 +90,8 @@ Provider credentials live in the `credential` table of `opencode.db`.
 - Pinning back to an earlier 2.x keeps the database usable, but the 2.4.5 migrations are not purely additive:
   blobs migrated or written under 2.4.5 or later return `BlobNotFoundError` on 2.4.3 or earlier until you move
   forward again.
+- The 2.5.0 migrations only add tables (`artifact`, `codemode_repl*`), and 2.4.5 opens a 2.5.0 database. Artifacts
+  created under 2.5.0 are not visible on 2.4.5.
 - v2 loads project config: the repo's `opencode.json`, `.opencode/`, instructions and the root `AGENTS.md`.
   Global `policies` still restrict providers; project permission rules can override global ones. File-path
   plugins (`./src/index.ts`) are dropped and never load.
