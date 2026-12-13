@@ -131,7 +131,10 @@
   },
   "system_prompt_injection": {
     "enabled": true,
-    "skip_signatures": ["You are the Council agent — a multi-LLM"]
+    "skip_signatures": [
+      "You are the Council agent — a multi-LLM",
+      "You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results."
+    ]
   },
   "auto_update": false
 }
