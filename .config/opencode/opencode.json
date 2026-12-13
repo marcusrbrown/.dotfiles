@@ -2,11 +2,11 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "anthropic/claude-opus-5-5",
   "plugins": [
-    "@cortexkit/opencode-anthropic-auth@2.18.0",
-    "@cortexkit/opencode-openai-auth@1.26.0",
-    "@fro.bot/opencode-plugin@0.3.17",
+    "@cortexkit/opencode-anthropic-auth@2.22.0",
+    "@cortexkit/opencode-openai-auth@1.27.1",
+    "@fro.bot/opencode-plugin@0.3.19",
     "@fro.bot/systematic@3.41.3",
-    "@cortexkit/opencode-magic-context@0.49.130",
+    "@cortexkit/opencode-magic-context@0.49.137",
     "@cortexkit/aft-opencode@0.71.0",
     "metacogs@0.4.1"
   ],
