@@ -13,6 +13,8 @@
     "callgraph": false
   },
   "disabled_tools": [
+    "aft_move",
+    "aft_delete",
     "aft_callgraph",
     "aft_inspect",
     "aft_conflicts",
