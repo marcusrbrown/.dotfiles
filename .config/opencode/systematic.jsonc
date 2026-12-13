@@ -140,7 +140,7 @@
         },
 
         "orchestrator": { "model": "openai/gpt-6.2-sol", "variant": "xhigh" },
-        "oracle": { "model": "openai/gpt-6.2-astra", "variant": "medium" },
+        "oracle": { "model": "openai/gpt-6.3-astra", "variant": "medium" },
         "councillor": { "model": "openai/gpt-6.2-sol" },
         "explorer": { "model": "openai/gpt-6-luna" },
         "designer": { "model": "openai/gpt-6.2-sol", "variant": "high" },
@@ -202,7 +202,7 @@
           "variant": "high"
         },
 
-        "orchestrator": { "model": "openai/gpt-6.2-astra", "variant": "medium" },
+        "orchestrator": { "model": "openai/gpt-6.3-astra", "variant": "medium" },
         "oracle": { "model": "anthropic/claude-opus-5-5", "variant": "xhigh" },
         "councillor": { "model": "openai/gpt-6.2-sol" },
         "explorer": { "model": "openai/gpt-6.1-terra" },
