@@ -17,14 +17,14 @@ apt-get update && apt-get install -y --no-install-recommends zstd && rm -rf /var
 
 MISE_INSTALL_PATH=/usr/local/bin/mise
 # renovate: datasource=github-releases packageName=jdx/mise
-MISE_VERSION=2026.12.6
+MISE_VERSION=2026.12.7
 curl https://mise.run | MISE_INSTALL_PATH="$MISE_INSTALL_PATH" MISE_VERSION="$MISE_VERSION" sh
 
 echo "(*) Installing uv (required by mise pipx backend)..."
 # The uv installer bakes its version in, so pin via the versioned URL rather
 # than an env var.
 # renovate: datasource=github-releases packageName=astral-sh/uv
-UV_VERSION=0.13.14
+UV_VERSION=0.13.15
 curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | env UV_INSTALL_DIR=/usr/local/bin sh
 
 # Validation and activation of mise taken from:
