@@ -4,11 +4,11 @@
   "plugins": [
     "@cortexkit/opencode-anthropic-auth@2.22.0",
     "@cortexkit/opencode-openai-auth@1.27.1",
-    "@fro.bot/opencode-plugin@0.3.19",
     "@fro.bot/systematic@3.43.0",
     "@cortexkit/opencode-magic-context@0.49.137",
     "@cortexkit/aft-opencode@0.72.0",
-    "metacogs@0.4.1"
+    "metacogs@0.4.1",
+    "@fro.bot/opencode-plugin@0.3.19"
   ],
   "mcp": {
     "servers": {
