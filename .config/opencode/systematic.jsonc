@@ -347,5 +347,5 @@
   // Systematic accepts an absolute path or `~/...`.
   "orchestrator_routing_file": "~/.config/opencode/orchestrator-routing.md",
 
-  "sketcher": { "enabled": true, "tools": "shell", "project_skills": false }
+  "sketcher": { "enabled": true, "tools": "both", "project_skills": true }
 }
