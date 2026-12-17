@@ -20,7 +20,7 @@ ast-grep = "0.51.4"
 
 "npm:typescript" = "7.0.2"
 "npm:playwright" = "1.66.0"
-"npm:prettier" = "3.10.2"
+"npm:prettier" = "3.10.3"
 "npm:@bfra.me/prettier-config" = "0.16.14"
 "npm:@biomejs/biome" = "2.6.11"
 "npm:rimraf" = "6.1.5"
