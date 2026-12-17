@@ -50,8 +50,8 @@
     }
   },
   "agents": {
-    "general": { "disabled": true },
-    "explore": { "disabled": true },
+    "general": { "model": "anthropic/claude-sonnet-5-5#high" },
+    "explore": { "model": "anthropic/claude-haiku-5-5" },
     "fast-generic": {
       "mode": "subagent",
       "model": "anthropic/claude-haiku-5-5#low",
@@ -62,7 +62,7 @@
   "compaction": { "auto": false },
   "snapshots": false,
   "automations": false,
-  "experimental": { "part_rows": false, "video_generate": false },
+  "experimental": { "part_rows": false, "video_generate": false, "codemode_agents": true },
   "lsp": true,
   "update": "disable",
   "share": "disabled",
