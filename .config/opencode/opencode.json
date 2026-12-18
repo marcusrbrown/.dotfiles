@@ -6,7 +6,7 @@
     "@cortexkit/opencode-openai-auth@1.28.2",
     "@fro.bot/systematic@3.44.0",
     "@cortexkit/opencode-magic-context@0.49.143",
-    "@cortexkit/aft-opencode@0.72.0",
+    "@cortexkit/aft-opencode@0.73.3",
     "metacogs@0.4.1",
     "@fro.bot/opencode-plugin@0.3.20"
   ],
