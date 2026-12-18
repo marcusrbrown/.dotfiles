@@ -31,7 +31,7 @@ ast-grep = "0.51.4"
 # `bun_args` trusts it for the Bun installer (`npm.bun`), `allow_builds` for the others (aube, npm, pnpm).
 "npm:@opencode/cli" = { version = "2.5.1", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
 "npm:@openai/codex" = "0.174.0"
-"npm:agent-browser" = "0.45.0"
+"npm:agent-browser" = "0.45.1"
 "npm:skills" = "1.11.0"
 "npm:ocx" = "2.0.15"
 "npm:@marcusrbrown/infra" = "latest"
