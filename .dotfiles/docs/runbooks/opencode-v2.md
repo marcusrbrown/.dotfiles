@@ -13,7 +13,7 @@ binary: `opencode` is the `@opencode/cli` package, and the v1 `harness` install 
 `.config/mise/config.toml` pins the package exactly:
 
 ```toml
-"npm:@opencode/cli" = { version = "2.5.0", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
+"npm:@opencode/cli" = { version = "2.6.6", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
 ```
 
 `@opencode/cli` fetches its native binary in an install script. The mise npm backend skips dependency install
@@ -92,6 +92,12 @@ Provider credentials live in the `credential` table of `opencode.db`.
   forward again.
 - The 2.5.0 migrations only add tables (`artifact`, `codemode_repl*`), and 2.4.5 opens a 2.5.0 database. Artifacts
   created under 2.5.0 are not visible on 2.4.5. Pinning back past 2.4.5 also hits the blob rule above.
+- The four migrations between 2.5.1 and 2.6.6 only add tables and columns, and 2.5.1 opens a 2.6.6 database. Images
+  stored under 2.6.6 are untested on 2.5.1.
+- Start one OpenCode process first after an update. Two processes that start together can both run a pending migration,
+  and one of them exits.
+- `-opencode.provider.claude-context-caps` in `plugins` keeps the full Claude context window. Without it OpenCode 2.6
+  caps Claude models at 432,000 tokens, and Magic Context compacts at a percentage of that cap.
 - v2 loads project config: the repo's `opencode.json`, `.opencode/`, instructions and the root `AGENTS.md`.
   Global `policies` still restrict providers; project permission rules can override global ones. File-path
   plugins (`./src/index.ts`) are dropped and never load.
