@@ -19,15 +19,13 @@
         "headers": {
           "CONTEXT7_API_KEY": "{file:~/.config/infra/context7.token}"
         },
-        "protocol": "legacy",
-        "codemode": false
+        "protocol": "legacy"
       },
       "gh_grep": {
         "type": "remote",
         "url": "https://mcp.grep.app",
         "oauth": false,
-        "protocol": "legacy",
-        "codemode": false
+        "protocol": "legacy"
       },
       "traces-langfuse": {
         "type": "remote",
@@ -35,8 +33,7 @@
         "oauth": false,
         "headers": { "Authorization": "Bearer {file:~/.config/infra/traces-reader-workstation.token}" },
         "timeout": { "execution": 90000 },
-        "protocol": "legacy",
-        "codemode": false
+        "protocol": "legacy"
       },
       "traces-grafana": {
         "type": "remote",
@@ -44,8 +41,7 @@
         "oauth": false,
         "headers": { "Authorization": "Bearer {file:~/.config/infra/traces-reader-workstation.token}" },
         "timeout": { "execution": 90000 },
-        "protocol": "legacy",
-        "codemode": false
+        "protocol": "legacy"
       }
     }
   },
