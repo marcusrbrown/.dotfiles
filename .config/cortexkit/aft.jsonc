@@ -1,6 +1,5 @@
 {
   "$schema": "https://raw.githubusercontent.com/cortexkit/aft/main/assets/aft.schema.json",
-  "restrict_to_project_root": false,
   "bash": {
     "rewrite": true,
     "compress": true,
@@ -21,5 +20,8 @@
     "ast_grep_search",
     "ast_grep_replace",
     "bash_write"
-  ]
+  ],
+  "file_access": {
+    "outside_project": "ask"
+  }
 }
