@@ -22,6 +22,7 @@
 /homebrew/trust.json.lock
 /htop/htoprc
 /infra/agent-storage/
+/infra/*-session*.json
 /infra/*-token*.json
 /infra/*.token
 /ipython/profile_default/history.sqlite
