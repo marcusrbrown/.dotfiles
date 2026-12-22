@@ -320,7 +320,7 @@ jobs:
       (
         github.event.pull_request == null ||
         (
-          !github.event.pull_request.head.repo.fork &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
           !endsWith(github.event.pull_request.user.login || '', '[bot]')
         )
       ) && (
@@ -345,6 +345,23 @@ jobs:
         )
       )
     steps:
+      - name: Refuse fork PR heads from comment triggers
+        id: pr-head
+        if: github.event_name == 'issue_comment' && github.event.issue.pull_request
+        env:
+          GH_TOKEN: ${{ secrets.FRO_BOT_PAT }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          pr=$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '[.head.repo.full_name // "", .head.sha] | @tsv')
+          head_repo=${pr%%$'\t'*}
+          head_sha=${pr##*$'\t'}
+          if [ "$head_repo" != "$REPOSITORY" ]; then
+            echo "::error::Refusing to check out non-same-repository PR head from comment trigger (PR #${PR_NUMBER})."
+            exit 1
+          fi
+          echo "sha=${head_sha}" >> "$GITHUB_OUTPUT"
+
       - name: Close stale daily reports
         if: github.event_name == 'schedule'
         env:
@@ -371,7 +388,7 @@ jobs:
           fetch-depth: 0
           ref: >-
             ${{
-              (github.event.issue.pull_request && format('refs/pull/{0}/head', github.event.issue.number))
+              steps.pr-head.outputs.sha
               || github.event.pull_request.head.sha
               || ''
             }}
