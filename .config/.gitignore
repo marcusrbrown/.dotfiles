@@ -21,6 +21,8 @@
 /grammarly-languageserver/
 /homebrew/trust.json.lock
 /htop/htoprc
+/infra/agent-storage/
+/infra/*-token*.json
 /infra/*.token
 /ipython/profile_default/history.sqlite
 /ipython/profile_default/log
@@ -56,4 +58,5 @@
 /xbuild/
 /yarn/*
 !/yarn/config
+/zsh/.zsh_sessions/
 /zsh/.zcompdump
