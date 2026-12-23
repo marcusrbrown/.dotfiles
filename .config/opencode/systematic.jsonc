@@ -296,6 +296,6 @@
     "enabled": true,
     "tools": "both",
     "project_skills": true,
-    "extra_tools": ["question", "systematic_search"]
+    "extra_tools": ["question", "systematic_search", "ctx_memory", "ctx_note", "ctx_search"]
   }
 }
