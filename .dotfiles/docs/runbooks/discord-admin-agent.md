@@ -151,11 +151,14 @@ The dotfiles config has no `discord` MCP server. Define it in a directory used o
          }
        }
      },
-     "permissions": [{ "action": "discord_*", "resource": "*", "effect": "ask" }]
+     "permissions": [
+       { "action": "discord_*", "resource": "*", "effect": "ask" },
+       { "action": "shell", "resource": "*", "effect": "ask" }
+     ]
    }
    ```
 
-   Keep the `permissions` rule. Without it, OpenCode runs the Discord tools without asking.
+   Keep both `permissions` rules. Without them, OpenCode runs the Discord tools, and shell commands that can use the token, without asking.
 
 3. Start the session:
 
