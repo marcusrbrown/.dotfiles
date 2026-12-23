@@ -9,11 +9,13 @@ mcp-server: saseq/discord-mcp:1.0.0 (commit 6725bce7ed057a2d9485473f04b3e56a2eee
 
 The **admin-agent path** is an ephemeral OpenCode session that uses the [SaseQ/discord-mcp](https://github.com/SaseQ/discord-mcp) MCP server to perform one-shot server-admin tasks against Marcus's Discord server. It is **distinct from** the Fro Bot gateway daemon (which runs persistently and is owned by `fro-bot/agent` + `marcusrbrown/infra`).
 
+If you only need to read or post messages, use the Discord MCP server in `marcusrbrown/infra`, which runs a separate, lower-permission bot whose credential comes from infra's secret store (see ["The Discord MCP server"](https://github.com/marcusrbrown/infra/blob/main/docs/runbooks/vault.md#the-discord-mcp-server)).
+
 This runbook covers:
 
 - **Pin + provenance** — version, image source, review record
 - **Preflight** — verifying the environment before starting an admin-agent session
-- **Token sourcing** — how `DISCORD_TOKEN` reaches the MCP container
+- **Token sourcing** — how `DISCORD_TOKEN` reaches one command at a time
 - **Capability surface** — what the 50 SaseQ tools cover
 - **Action discipline** — R15a/R15b/R15c enforcement (procedural)
 - **Token handoff** — pointer to `marcusrbrown/infra` for the canonical token-lifecycle runbook
@@ -42,9 +44,9 @@ Re-review consists of (a) checking the upstream repo for new security advisories
 
 ## Preflight
 
-Run these checks before starting an admin-agent OpenCode session. Each check is non-mutating. The default flow assumes macOS with Rancher Desktop; on Linux or in a devcontainer, ensure `docker` is reachable however your environment provides it, and substitute the macOS Keychain step (Token sourcing → Option A) with a `chmod 600` plaintext env file (Option B).
+Run these checks before starting an admin-agent OpenCode session. Each check is non-mutating. The default flow assumes macOS with Rancher Desktop; on Linux or in a devcontainer, ensure `docker` is reachable however your environment provides it, and read the token from your own secret store (`with-discord-admin` needs the macOS `security` tool). `with-discord-admin` is a zsh function, so run these checks in an interactive zsh terminal.
 
-```bash
+```zsh
 # 1. Docker daemon reachable (Rancher Desktop must be running on this machine)
 docker ps >/dev/null 2>&1 && echo "✅ docker OK" || echo "❌ start Rancher Desktop"
 
@@ -53,11 +55,11 @@ docker image inspect saseq/discord-mcp:1.0.0 >/dev/null 2>&1 \
   && echo "✅ image present" \
   || (echo "pulling..." && docker pull saseq/discord-mcp:1.0.0)
 
-# 3. DISCORD_TOKEN is in the shell env (token sourcing options below)
-[ -n "$DISCORD_TOKEN" ] && echo "✅ token in env" || echo "❌ set DISCORD_TOKEN (see Token sourcing)"
+# 3. The wrapper can read the token (prints the length only)
+with-discord-admin sh -c 'echo "✅ token ok (${#DISCORD_TOKEN} chars)"' || echo "❌ see Token sourcing"
 
-# 4. (Optional) DISCORD_GUILD_ID set if you want a default server scope
-[ -n "$DISCORD_GUILD_ID" ] && echo "✅ guild id in env" || echo "ℹ️  no default guild (per-call guild_id required)"
+# 4. (Optional) A default server ID is stored
+with-discord-admin sh -c '[ -n "$DISCORD_GUILD_ID" ] && echo "✅ guild id ok" || echo "ℹ️  no default guild (per-call guild_id required)"'
 ```
 
 If any check fails, do NOT start the session. The admin-agent path is non-destructive when it can't reach Discord — the OpenCode session simply won't see the Discord MCP tools.
@@ -66,58 +68,60 @@ If any check fails, do NOT start the session. The admin-agent path is non-destru
 
 ## Token sourcing
 
-`saseq/discord-mcp` v1.0.0 takes the token as a direct `DISCORD_TOKEN` env var (no `*_FILE` indirection). Token sourcing options on this machine, in order of preference:
+`saseq/discord-mcp` v1.0.0 takes the token as a direct `DISCORD_TOKEN` env var (no `*_FILE` indirection). Set it for one command at a time. Do not set it at shell startup, because every program started from that shell could read it, coding agents included.
 
 ### Option A — macOS Keychain (recommended)
 
 Two separate keychain entries are used — `discord-bot-fro-bot-token` and `discord-bot-fro-bot-guild-id`. Store them once:
 
 ```bash
-security add-generic-password -a "$USER" -s "discord-bot-fro-bot-token" -w "<paste-discord-bot-token>" -U
-security add-generic-password -a "$USER" -s "discord-bot-fro-bot-guild-id" -w "<your-guild-id>" -U
+security add-generic-password -a "$USER" -s "discord-bot-fro-bot-token" -U -w
+security add-generic-password -a "$USER" -s "discord-bot-fro-bot-guild-id" -U -w
 ```
 
-Export them at shell startup from `~/.zshrc.local`, which `.config/zsh/.zshrc` sources and the `*.local` allowlist rule keeps untracked:
+Define this function in `~/.zshrc.local`, which `.config/zsh/.zshrc` sources and the `*.local` rule keeps untracked:
 
-```bash
-# ~/.zshrc.local  (untracked — DO NOT commit)
-if command -v security >/dev/null 2>&1; then
-  export DISCORD_TOKEN="$(security find-generic-password -s discord-bot-fro-bot-token -w 2>/dev/null)"
-  export DISCORD_GUILD_ID="$(security find-generic-password -s discord-bot-fro-bot-guild-id -w 2>/dev/null)"
-fi
+```zsh
+# Discord admin sessions: run one command with the bot token and server ID from the macOS Keychain.
+# Nothing is exported to the shell, so other programs started from it never see the token.
+# Usage: with-discord-admin <command> [args...]
+# Runbook: ~/.dotfiles/docs/runbooks/discord-admin-agent.md
+with-discord-admin() {
+  if [ $# -eq 0 ]; then
+    echo "usage: with-discord-admin <command> [args...]" >&2
+    return 2
+  fi
+  local token guild
+  token=$(security find-generic-password -s discord-bot-fro-bot-token -w 2>/dev/null)
+  if [ -z "$token" ]; then
+    echo "with-discord-admin: no discord-bot-fro-bot-token in the Keychain" >&2
+    return 1
+  fi
+  guild=$(security find-generic-password -s discord-bot-fro-bot-guild-id -w 2>/dev/null)
+  DISCORD_TOKEN="$token" DISCORD_GUILD_ID="$guild" "$@"
+}
 ```
 
-Verify in a new shell before starting a session — an empty result here is the failure mode this section exists to prevent:
+`with-discord-admin <command>` gives both values to that command and everything it starts. Your shell does not keep them.
 
-```bash
-zsh -ic '[ -n "$DISCORD_TOKEN" ] && echo "token ok (${#DISCORD_TOKEN} chars)" || echo "TOKEN EMPTY"'
+Verify in a new terminal. This prints only the token length:
+
+```zsh
+with-discord-admin sh -c 'echo "token: ${#DISCORD_TOKEN} chars"'
 ```
 
-Use `~/.zshrc.local` for these exports; `.config/zsh/.zshrc` sources it and the file remains untracked. Earlier versions of this runbook pointed at `.config/bash/local.d/`, which no shell ever sourced — the exports silently never took effect. This hook is zsh-only; interactive bash has no machine-local hook, so export the variables inline there if you need them.
+### Option B — 1Password CLI (future)
 
-### Option B — plaintext local-only env file
+Once `op` is installed (add to `Brewfile` first), replace the `token=` line in `with-discord-admin` with:
 
-If you don't want to use Keychain, set the env vars directly in a gitignored file:
-
-```bash
-# ~/.zshrc.local  (untracked — DO NOT commit)
-export DISCORD_TOKEN="<paste-discord-bot-token>"
-export DISCORD_GUILD_ID="<your-guild-id>"
-```
-
-Filesystem permissions: `chmod 600 ~/.zshrc.local` so only your user can read it.
-
-### Option C — 1Password CLI (future)
-
-Once `op` is installed (add to `Brewfile` first), the export becomes:
-
-```bash
-export DISCORD_TOKEN="$(op read 'op://Personal/discord-fro-bot/credential')"
+```zsh
+token=$(op read 'op://Personal/discord-fro-bot/credential' 2>/dev/null)
 ```
 
 ### Where the token MUST NOT live
 
 - Any tracked file under `~/.dotfiles/` (including this runbook, the plan, AGENTS.md, opencode.json)
+- An exported variable in any shell startup file, `~/.zshrc.local` included
 - `~/.config/bash/exports` or `~/.config/bash/aliases` (tracked)
 - Any `.env` in a tracked directory
 - Any Discord MCP server config snippet that gets committed
@@ -128,11 +132,40 @@ The dotfiles' `.dotfiles/ignore` allowlist + `~/.config/git/ignore` global-crede
 
 ## Starting an admin-agent session
 
+OpenCode normally runs as a background service. That service starts the MCP servers, so a token set for your terminal does not reach them. Start the admin session with `--standalone`, which gives it a private server that inherits the token.
+
+The dotfiles config has no `discord` MCP server. Define it in a directory used only for admin sessions, so that other sessions do not load it.
+
 1. Run preflight (above).
-2. Toggle the MCP server on in `~/.config/opencode/opencode.json` by changing `mcp.discord.enabled` from `false` to `true`. **Do not commit this toggle.** (Future: a per-session flag would be nicer; for now it's a manual flip.)
-3. Start OpenCode from a project root (the `dotfiles-opencode` alias works) so AFT doesn't refuse to configure on `$HOME`.
-4. Prompt the agent — e.g., `"Use the discord MCP tools to enumerate channels, roles, and integrations in the server. Read-only audit only — do not perform any mutation."`
-5. When the session is done, **flip `mcp.discord.enabled` back to `false`** before committing any unrelated dotfiles work. Default-disabled posture means no other OpenCode session unexpectedly gets Discord write access.
+2. Create `~/discord-admin/opencode.jsonc` (the dotfiles allowlist keeps it untracked):
+
+   ```jsonc
+   {
+     "$schema": "https://opencode.ai/config.json",
+     "mcp": {
+       "servers": {
+         "discord": {
+           "type": "local",
+           "command": ["docker", "run", "--rm", "-i", "-e", "DISCORD_TOKEN", "-e", "DISCORD_GUILD_ID", "saseq/discord-mcp:1.0.0"],
+           "timeout": { "startup": 60000 }
+         }
+       }
+     },
+     "permissions": [{ "action": "discord_*", "resource": "*", "effect": "ask" }]
+   }
+   ```
+
+   Keep the `permissions` rule. Without it, OpenCode runs the Discord tools without asking.
+
+3. Start the session:
+
+   ```zsh
+   cd ~/discord-admin && with-discord-admin opencode --standalone
+   ```
+
+4. Wait until `/mcps` shows `discord` as connected. The server is slow to start.
+5. Prompt the agent — e.g., `"Use the discord MCP tools to enumerate channels, roles, and integrations in the server. Read-only audit only — do not perform any mutation."`
+6. Quit OpenCode when you are done. Assume every tool in this session, shell included, can read the token, so use the session only for Discord admin work.
 
 ---
 
@@ -311,7 +344,7 @@ The **canonical token-lifecycle runbook** lives in [`marcusrbrown/infra`](https:
 | Token lifecycle (rotation, emergency revocation, in-flight handling, audit surfaces, dual-consumer coupling with this runbook)          | [`marcusrbrown/infra/docs/runbooks/discord-token-lifecycle.md`](https://github.com/marcusrbrown/infra/blob/main/docs/runbooks/discord-token-lifecycle.md) |
 | Gateway deploy mechanics (secret-file storage layout, `${NAME}_FILE` precedence, registration poll cadence, secrets-checksum lifecycle) | [`marcusrbrown/infra/apps/gateway/AGENTS.md`](https://github.com/marcusrbrown/infra/blob/main/apps/gateway/AGENTS.md)                                     |
 
-The infra runbook treats this dotfiles-side admin-agent path as a co-equal consumer of the Discord bot token — its rotation procedure tells the operator to update both the macOS Keychain (this runbook, Token sourcing → Option A) **and** the GitHub Environment secret in `marcusrbrown/infra` (so the gateway daemon re-materializes the token on next deploy) in the same operator sweep. The dual-consumer coupling is the reason this dotfiles runbook exists separately from the infra one.
+The infra runbook treats this dotfiles-side admin-agent path as a co-equal consumer of the Discord bot token — its rotation procedure tells the operator to update both the macOS Keychain (this runbook, Token sourcing → Option A) **and** `DISCORD_TOKEN` in the secret store of `marcusrbrown/infra` (`bunx @marcusrbrown/infra vault inputs set DISCORD_TOKEN`), then deploy the gateway, in the same operator sweep. The dual-consumer coupling is the reason this dotfiles runbook exists separately from the infra one.
 
 ### Handoff contract
 
@@ -319,7 +352,7 @@ The dotfiles-side admin-agent path and the production gateway daemon consume the
 
 | Consumer                              | Channel                                                                                                                                                                                                                                      | Lifecycle                                                      |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Admin-agent (this runbook)            | `DISCORD_TOKEN` env var, sourced from macOS Keychain on this machine                                                                                                                                                                         | Ephemeral per OpenCode session                                 |
+| Admin-agent (this runbook)            | `DISCORD_TOKEN` env var, read from the macOS Keychain by `with-discord-admin`                                                                                                                                                                | Set for one command                                            |
 | Gateway daemon (`marcusrbrown/infra`) | `${NAME}_FILE` precedence then `process.env[name]` pattern (see [`packages/gateway/src/config.ts:20-101`](https://github.com/fro-bot/agent/blob/main/packages/gateway/src/config.ts) in the upstream pinned at `apps/gateway/upstream.json`) | Long-running, file-backed, rotated via `infra` deploy pipeline |
 
 ### Additional gateway-side knobs
@@ -340,13 +373,15 @@ The dotfiles-side admin-agent path uses the bot token only for read-mostly audit
 
 ## Fallback: direct Discord REST
 
-If the MCP server is unavailable (Docker down, image pull failure, upstream supply-chain concerns), fall back to direct Discord REST calls via `curl` or a small script. The OpenCode agent can author and execute these directly; no MCP needed.
+If the MCP server is unavailable (Docker down, image pull failure, upstream supply-chain concerns), fall back to direct Discord REST calls via `curl` or a small script. Run them in a terminal through `with-discord-admin`. The quotes matter: the variables must expand inside the wrapped command, not in your shell.
 
-```bash
+```zsh
 # Example: list channels (read-only)
-curl -s -H "Authorization: Bot $DISCORD_TOKEN" \
-  "https://discord.com/api/v10/guilds/$DISCORD_GUILD_ID/channels" \
-  | jq '.[] | {id, name, type, parent_id}'
+with-discord-admin sh -c '
+  curl -s -H "Authorization: Bot $DISCORD_TOKEN" \
+    "https://discord.com/api/v10/guilds/$DISCORD_GUILD_ID/channels" \
+    | jq ".[] | {id, name, type, parent_id}"
+'
 ```
 
 Direct REST has the same capability surface as the MCP server's underlying calls but loses the typed tool definitions and per-tool documentation. Acceptable for one-shot ops.
@@ -358,7 +393,7 @@ Direct REST has the same capability surface as the MCP server's underlying calls
 Per plan R24, this runbook's pin metadata is re-reviewed:
 
 1. **Before every write-capable admin-agent session** (re-check upstream for security advisories, maintainer changes)
-2. **At least quarterly** while the MCP config remains tracked (calendar reminder; or trigger via session note when reviewed)
+2. **At least quarterly** while you use the MCP server (calendar reminder; or trigger via session note when reviewed)
 3. **When the pinned SHA falls behind a relevant security fix** (re-pin after review, or fall back to direct REST)
 
 Update the `reviewed_at` field in the pin table when re-reviewed. If re-pinning, also update `pinned_image` + `pinned_sha`.
