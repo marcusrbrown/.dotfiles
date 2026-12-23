@@ -17,7 +17,7 @@ The runbook covers four declared-policy sections:
 3. **AutoMod rules** — trigger configuration, exemptions, alert routing
 4. **Onboarding + Welcome Screen** — surface config and prompt set
 
-Automation is deferred to a follow-up. The current procedure is one OpenCode session running through the steps below.
+Automation is deferred to a follow-up. The current procedure is manual: run the steps below in one terminal.
 
 ---
 
@@ -38,9 +38,15 @@ The drift check is read-only (R15a). All commands below use `GET`. The output of
 
 ### Preflight
 
-Same as [`discord-admin-agent.md` Preflight](./discord-admin-agent.md#preflight). Token in env, guild id in env, docker up if you want MCP, otherwise direct REST.
+Same as [`discord-admin-agent.md` Preflight](./discord-admin-agent.md#preflight). Docker is only needed for MCP; the steps below use direct REST.
 
-For the rest of this runbook, the environment variables `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, and `UA` are assumed to be set, e.g.:
+The commands below need `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, and `UA`. Open a shell that has the first two, and run every step inside it. Type `exit` when you are done.
+
+```zsh
+with-discord-admin zsh
+```
+
+Then set `UA` in that shell:
 
 ```bash
 UA="DiscordBot (dotfiles-admin-agent, 0.1.0)"
