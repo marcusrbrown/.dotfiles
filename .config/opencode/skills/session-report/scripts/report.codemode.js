@@ -79,7 +79,7 @@ function analyse(calls, spans) {
     let until = c.start;
     c.toolMs = 0;
     for (const s of inside) {
-      c.toolMs += Math.max(0, s.end - Math.max(s.start, until));
+      c.toolMs += Math.max(0, Math.min(s.end, c.end) - Math.max(s.start, until));
       until = Math.max(until, s.end);
     }
     c.longest = [...inside].sort((a, b) => b.end - b.start - (a.end - a.start))[0];
@@ -177,7 +177,8 @@ async function report() {
   const jumps = calls.filter((c) => c.grew > JUMP).sort((a, b) => b.grew - a.grew);
   const opened = [...new Set([...misses.slice(0, 2), ...jumps, ...misses])].slice(0, MAX_OPENED);
   for (const c of opened) {
-    c.detail = await open(c);
+    // A failed read must not lose the report, and its error text could quote message content.
+    c.detail = await open(c).catch(() => ({ unread: 'the content could not be read' }));
     // Missing calls make the neighbour the wrong one to compare with, so claim no cause.
     if (c.detail?.untraced && c.miss) c.why = 'cause unknown, because calls before it are not in these records';
   }
