@@ -1,5 +1,5 @@
 [tools]
-node = "24.24.0"
+node = "26.15.1"
 npm = "12.2.3"
 bun = "1.5.0"
 "aqua:pnpm/pnpm" = "12.30.1"
