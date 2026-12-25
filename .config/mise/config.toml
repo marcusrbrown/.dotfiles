@@ -32,7 +32,7 @@ ast-grep = "0.51.4"
 "npm:@opencode/cli" = { version = "2.6.6", bun_args = "--trust", allow_builds = ["@opencode/cli"] }
 "npm:@openai/codex" = "0.174.0"
 "npm:agent-browser" = "0.45.1"
-"npm:skills" = "1.12.1"
+"npm:skills" = "1.12.2"
 "npm:ocx" = "2.0.15"
 "npm:@marcusrbrown/infra" = "latest"
 "npm:romdevtools" = "0.156.3"
