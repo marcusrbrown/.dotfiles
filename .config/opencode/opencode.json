@@ -8,7 +8,7 @@
     "@cortexkit/opencode-magic-context@0.49.160",
     "@cortexkit/aft-opencode@0.74.0",
     "metacogs@0.4.1",
-    "@fro.bot/opencode-plugin@0.3.20",
+    "@fro.bot/opencode-plugin@0.3.21",
     "-opencode.provider.claude-context-caps"
   ],
   "mcp": {
