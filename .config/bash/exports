@@ -177,8 +177,11 @@ if command_exists node; then
 fi
 
 if command_exists npm; then
+    # `npm login` saves its token to the user config, so only the global config is the tracked, public file.
     ensure_dir "$XDG_CONFIG_HOME"/npm
-    export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
+    ensure_dir "$XDG_STATE_HOME"/npm 0700
+    export NPM_CONFIG_GLOBALCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
+    export NPM_CONFIG_USERCONFIG="$XDG_STATE_HOME/npm/npmrc"
 fi
 
 if [ -z "$NVM_DIR" ] || [ ! -d "$NVM_DIR" ]; then

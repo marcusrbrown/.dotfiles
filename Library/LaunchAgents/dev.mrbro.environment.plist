@@ -15,7 +15,9 @@
             launchctl setenv XDG_DATA_HOME $HOME/.local/share
             launchctl setenv XDG_STATE_HOME $HOME/.local/state
             launchctl setenv GNUPGHOME $HOME/.config/gnupg
-            launchctl setenv NPM_CONFIG_USERCONFIG $HOME/.config/npm/npmrc
+            mkdir -m 700 -p $HOME/.local/state/npm
+            launchctl setenv NPM_CONFIG_GLOBALCONFIG $HOME/.config/npm/npmrc
+            launchctl setenv NPM_CONFIG_USERCONFIG $HOME/.local/state/npm/npmrc
             launchctl setenv TERMINFO $HOME/.local/share/terminfo
             launchctl setenv RANDFILE $HOME/.cache/randfile
             launchctl setenv ZDOTDIR $HOME/.config/zsh
