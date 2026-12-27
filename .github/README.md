@@ -134,12 +134,12 @@ echo '!/path/to/new/file' >> ~/.dotfiles/ignore
 Files ending in `.local` are gitignored:
 
 ```bash
-# Create local shell overrides
-echo 'export MY_SECRET_TOKEN="..."' > ~/.zshrc.local
-
 # Create local zshrc additions
 echo 'alias work="cd ~/work"' >> ~/.zshrc.local
 ```
+
+Do not put keys or tokens there: every program started from the shell gets them. For MCP keys, see
+[the MCP setup runbook](../.dotfiles/docs/runbooks/mcp-remote-server-setup.md#secrets).
 
 ## Configuration Details
 
