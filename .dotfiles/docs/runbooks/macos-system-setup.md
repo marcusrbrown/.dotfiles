@@ -188,14 +188,16 @@ in `docs/runbooks/discord-admin-agent.md`.
 
 Item **names** only. Retrieve with
 `security find-generic-password -s <name> -w`; create or update with
-`security add-generic-password -U -s <name> -a "$USER" -w` (`-w` last prompts for the value).
+`security add-generic-password -U -s <name> -a "$USER" -w` (`-w` last prompts for the value and
+keeps only its first 128 characters, with no error).
 
 | Item name               | Used by                                  |
 | ----------------------- | ---------------------------------------- |
 | `box-mcp-client-id`     | Box remote MCP OAuth confidential client |
 | `box-mcp-client-secret` | Box remote MCP OAuth confidential client |
 
-See `docs/runbooks/mcp-remote-server-setup.md` for how these reach the MCP config.
+The MCP config reads the client secret from a file: see "Secrets" in
+`docs/runbooks/mcp-remote-server-setup.md` for copying it there.
 
 ---
 
