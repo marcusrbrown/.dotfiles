@@ -36,9 +36,9 @@ curl -s -D- -o /dev/null "$BASE" | grep -i 'www-authenticate'
 # 2. Protected-resource metadata → authorization server + full scope list.
 curl -s "https://mcp.example.com/.well-known/oauth-protected-resource/v1/mcp" | jq
 
-# 3. Authorization-server metadata → the two decisive fields (RFC 8414).
+# 3. Authorization-server metadata → the decisive fields (RFC 8414).
 curl -s "https://<as-host>/.well-known/oauth-authorization-server" | jq \
-  '{registration_endpoint, token_endpoint_auth_methods_supported, scopes_supported}'
+  '{registration_endpoint, client_id_metadata_document_supported, token_endpoint_auth_methods_supported, scopes_supported}'
 ```
 
 If step 1 returns no `resource_metadata`, try the well-known paths directly. An endpoint
@@ -63,11 +63,17 @@ some servers front their own registration endpoint there.
 
 ### Decision
 
+**Check for client ID metadata documents (CIMD) first.** With `client_id_metadata_document_supported: true`
+and `none` in the auth methods, a client that supports CIMD needs the URL only, whatever
+`registration_endpoint` says. OpenCode V2 supports it, unless `client_id` or `redirect_uri` is set.
+
+Otherwise:
+
 | `registration_endpoint` | `none` in auth methods | Config shape                                    |
 | ----------------------- | ---------------------- | ----------------------------------------------- |
 | present                 | yes                    | URL only — client self-registers via RFC 7591   |
 | present                 | no                     | Self-registers, but a secret is issued          |
-| **absent**              | —                      | Pre-create an OAuth app; supply clientId+secret |
+| **absent**              | —                      | Pre-create an OAuth app; supply its ID + secret |
 
 Confirm DCR by POSTing to the **`registration_endpoint` value read from the metadata** —
 never to a guessed `/register` path. A 404 on a URL you invented proves nothing.
@@ -79,9 +85,9 @@ curl -s -X POST "$REGISTRATION_ENDPOINT" -H 'Content-Type: application/json' \
 # 201 + client_id → DCR works.
 ```
 
-If you conclude DCR is unavailable, your config must supply `clientId`/`clientSecret`.
-Recommending "omit oauth, let it self-register" *and* "DCR is unavailable" is a
-contradiction — one of the two is wrong, and it is usually the probe.
+If neither CIMD nor DCR is available, your config must supply the client ID and secret
+(`client_id`/`client_secret` in OpenCode V2). Recommending "omit oauth, let it self-register"
+*and* "DCR is unavailable" is a contradiction — one of the two is wrong, and it is usually the probe.
 
 ## Scope Discipline
 

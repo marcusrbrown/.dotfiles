@@ -56,16 +56,15 @@ curl -s "https://<as-host>/.well-known/oauth-authorization-server" | jq \
   '{registration_endpoint, client_id_metadata_document_supported, token_endpoint_auth_methods_supported, scopes_supported}'
 ```
 
-Decision:
+OpenCode tries CIMD before DCR. With `client_id_metadata_document_supported: true`, `none` in the
+auth methods and no `oauth.redirect_uri`, the URL alone works, whatever `registration_endpoint` says.
+Otherwise:
 
 | `registration_endpoint` | `none` in auth methods | Config shape                                |
 | ----------------------- | ---------------------- | ------------------------------------------- |
 | present                 | yes                    | URL only — omit `oauth`, DCR self-registers |
 | present                 | no                     | DCR, but a secret is still issued           |
 | **absent**              | —                      | Pre-create an OAuth app; clientId + secret  |
-
-OpenCode tries CIMD before DCR. With `client_id_metadata_document_supported: true`, `none` in the
-auth methods and no `oauth.redirect_uri`, the URL alone works, whatever `registration_endpoint` says.
 
 Always read `scopes_supported` before authorizing, and pin `oauth.scope` explicitly
 when the server offers granular scopes. Servers that offer only a coarse scope give
