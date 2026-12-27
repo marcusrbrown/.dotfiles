@@ -64,10 +64,15 @@ Requires Node.js 22+ for the npm install. On `mise`-managed Node, install runs a
 
 **Interactive first time:** `copilot` → `/login` → device-code OAuth. Token stored at `~/.copilot/auth`.
 
-**Programmatic / CI:** Use a fine-grained PAT with the **"Copilot Requests"** permission (under user permissions, not repo). Visit https://github.com/settings/personal-access-tokens/new. Export as `COPILOT_GITHUB_TOKEN` (not `GH_TOKEN` — too easy to collide with `gh` CLI).
+**Programmatic / CI:** Use a fine-grained PAT with the **"Copilot Requests"** permission (under user permissions, not repo). Visit https://github.com/settings/personal-access-tokens/new. Pass it as `COPILOT_GITHUB_TOKEN` (not `GH_TOKEN` — too easy to collide with `gh` CLI) to the `copilot` command only. Do not export it: every program started from that shell would get it. In CI, set it on that step from the CI secret.
 
 ```bash
-export COPILOT_GITHUB_TOKEN='github_pat_...'
+# macOS: store once (prompts for the token)
+security add-generic-password -U -s copilot-cli-token -a "$USER" -w
+
+# give it to one command
+COPILOT_GITHUB_TOKEN="$(security find-generic-password -s copilot-cli-token -w)" \
+  copilot -p "PROMPT" -s --allow-all-tools --no-ask-user
 ```
 
 The OAuth token in `~/.local/share/opencode/auth.json` (used by OpenCode for the Copilot model API) is **not** valid for `copilot` CLI auth — it has only `read:user` scope. Use a separate PAT for CLI use.
@@ -234,7 +239,7 @@ Vague prompts produce vague output, same as any agent.
 |---|---|---|
 | Hangs forever, no output | Missing `--allow-all-tools` (or denied tool needed for task) | Add `--allow-all-tools` or expand `--allow-tool` |
 | Hangs after partial output | Missing `--no-ask-user` | Add `--no-ask-user` |
-| "Authentication required" despite `copilot login` | Stale `GH_TOKEN` or `GITHUB_TOKEN` in env | `unset GH_TOKEN GITHUB_TOKEN`; or `export COPILOT_GITHUB_TOKEN=...` |
+| "Authentication required" despite `copilot login` | Stale `GH_TOKEN` or `GITHUB_TOKEN` in env | `unset GH_TOKEN GITHUB_TOKEN`; or set `COPILOT_GITHUB_TOKEN` for that command (see Auth) |
 | Wrong account / org | Same — token precedence override | Same fix |
 | Output mangled in script | Missing `-s` | Add `-s`; or switch to `--output-format json` |
 | `gh copilot` exits silently in CI | `gh copilot` is a downloader; no TTY = no install prompt | Install standalone `copilot` directly |

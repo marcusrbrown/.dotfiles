@@ -35,7 +35,7 @@ Work top to bottom on a new machine. Each step is independently verifiable.
 | 2   | gitleaks pre-commit hook   | `git config --get core.hooksPath` returns a path         |
 | 3   | GnuPG home permissions     | `stat -f '%Sp' ~/.config/gnupg` is `drwx------`          |
 | 4   | Machine-local git identity | `git config --get user.signingKey` returns a fingerprint |
-| 5   | Machine-local zsh secrets  | `~/.zshrc.local` exists and is sourced                   |
+| 5   | Machine-local zsh settings | `~/.zshrc.local` exists and is sourced                   |
 | 6   | Keychain items             | see "Keychain inventory"                                 |
 
 ---
@@ -177,20 +177,10 @@ that identity is employer-attributable.
 does not exist and the login shell is zsh — so `.config/bash/local.d/` is dead code
 sourced by nothing. Do not put machine-local values there.
 
-Secrets in `~/.zshrc.local` should be _read from Keychain_, never written inline:
-
-```zsh
-() {
-  local v
-  v="$(security find-generic-password -s <item-name> -w 2>/dev/null)"
-  [[ -n "$v" ]] && export SOME_VAR="$v"
-  return 0
-}
-```
-
-The explicit `return 0` matters: without it the function's exit status is that of the
-last test, which is nonzero when the item is absent, and a nonzero status leaking out
-of shell init is a debugging trap.
+Do not export keys or tokens from it, not even ones read from the Keychain: every program started from
+the shell gets them, the OpenCode service included. For MCP keys, see
+`docs/runbooks/mcp-remote-server-setup.md`. For a token that one command needs, see `with-discord-admin`
+in `docs/runbooks/discord-admin-agent.md`.
 
 ---
 
@@ -198,7 +188,7 @@ of shell init is a debugging trap.
 
 Item **names** only. Retrieve with
 `security find-generic-password -s <name> -w`; create or update with
-`security add-generic-password -U -s <name> -a "$USER" -w '<value>'`.
+`security add-generic-password -U -s <name> -a "$USER" -w` (`-w` last prompts for the value).
 
 | Item name               | Used by                                  |
 | ----------------------- | ---------------------------------------- |
@@ -206,9 +196,6 @@ Item **names** only. Retrieve with
 | `box-mcp-client-secret` | Box remote MCP OAuth confidential client |
 
 See `docs/runbooks/mcp-remote-server-setup.md` for how these reach the MCP config.
-
-On the first Keychain read from a fresh shell macOS prompts for access — choose
-**Always Allow** or the dialog reappears at every shell start.
 
 ---
 

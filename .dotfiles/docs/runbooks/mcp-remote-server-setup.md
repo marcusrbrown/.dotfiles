@@ -94,36 +94,39 @@ clobber. Verified in `sst/opencode` `packages/opencode/src/config/config.ts`.
 
 ## Secrets
 
-Only needed when the server has no `registration_endpoint`.
+Use the first the server supports: OAuth (DCR or CIMD, nothing to store), then a `0600` file
+outside the repo (`~/.config/infra/*.token` is ignored), then, for a local server, a Keychain read.
 
-**Never** in the config file, even a gitignored one. Use macOS Keychain plus
-`{env:VAR}` interpolation.
-
-```bash
-security add-generic-password -U -s <service>-client-id     -a "$USER" -w '<id>'
-security add-generic-password -U -s <service>-client-secret -a "$USER" -w '<secret>'
-```
-
-Export from `~/.zshrc.local` (gitignored via the `*.local` rule):
+Never put a key in a shell startup file (`~/.zshrc.local` included), `opencode service set env`, the repo,
+a config file or a command line. An environment key reaches every process started from there, agent shells
+included, and a command line lands in history. `{env:VAR}` reads the service's environment, not your terminal's.
 
 ```zsh
-() {
-  local id secret
-  id="$(security find-generic-password -s <service>-client-id -w 2>/dev/null)"
-  secret="$(security find-generic-password -s <service>-client-secret -w 2>/dev/null)"
-  [[ -n "$id" ]] && export <SERVICE>_CLIENT_ID="$id"
-  [[ -n "$secret" ]] && export <SERVICE>_CLIENT_SECRET="$secret"
-  return 0
-}
+(umask 077; mkdir -p ~/.config/infra; printf 'Key: '; IFS= read -rs key
+ printf '%s' "$key" > ~/.config/infra/<service>.token; echo)
 ```
 
-`return 0` matters — without it the function's exit status is the last `[[ ]]` test,
-which is nonzero when the Keychain items are absent.
+```jsonc
+// API key header. A local server takes the {file:...} value in "environment".
+"oauth": false, "headers": { "Authorization": "Bearer {file:~/.config/infra/<service>.token}" }
+// Pre-registered OAuth client
+"oauth": { "client_id": "<id>", "client_secret": "{file:~/.config/infra/<service>.token}",
+  "redirect_uri": "http://127.0.0.1:19876/mcp/oauth/callback" }
+```
 
-> **Trap:** `~/.config/bash/local.d/` is **not** the hook. zsh never sources it, and
-> `~/.config/bash/main:170` loops over `~/.bash/local.d`, which does not exist on this
-> machine. That directory is dead. The live hook is `source ~/.zshrc.local` at the end
-> of `~/.config/zsh/.zshrc`.
+Keychain: store with `security add-generic-password -U -s <item> -a "$USER" -w` (`-w` last
+prompts). Command: `["sh", "-c", "<NAME>=$(security find-generic-password -s <item> -w) exec <server>"]`.
+
+Check without printing the key: `ls -l <file>` shows `-rw-------`, `wc -c < <file>` is not `0`.
+Your own processes can still read the file or item; it is only kept out of their environment.
+
+Remove an old export:
+
+1. Store the key as above and change `{env:<NAME>}` to `{file:...}`. Keychain to file:
+   `(umask 077; security find-generic-password -s <item> -w | tr -d '\n' > <file>)`
+2. Delete the export from `~/.zshrc.local`. Also run `opencode service unset env <NAME>` if set there.
+3. Quit the terminal app (and tmux) and reopen it. `echo ${#<NAME>}` must print `0`.
+4. Run `opencode service restart` there (it stops running work): the service inherits that shell.
 
 ---
 
@@ -135,8 +138,7 @@ opencode mcp auth <name>
 opencode mcp list              # expect: connected
 ```
 
-Run from the directory whose config defines the server. Start a fresh shell if you
-just added Keychain exports.
+Run from the directory whose config defines the server.
 
 ---
 
@@ -144,11 +146,11 @@ just added Keychain exports.
 
 Config lives in `<work-repo>/.opencode/opencode.json` (gitignored).
 
-| Name        | Endpoint                                  | Auth                          | Secrets  |
-| ----------- | ----------------------------------------- | ----------------------------- | -------- |
-| `aha`       | `https://<tenant>.aha.io/api/v1/mcp`      | DCR, public client            | none     |
-| `box`       | `https://mcp.box.com`                     | confidential, clientId+secret | Keychain |
-| `atlassian` | `https://mcp.atlassian.com/v1/mcp/authv2` | DCR, public client            | none     |
+| Name        | Endpoint                                  | Auth                          | Secrets       |
+| ----------- | ----------------------------------------- | ----------------------------- | ------------- |
+| `aha`       | `https://<tenant>.aha.io/api/v1/mcp`      | DCR, public client            | none          |
+| `box`       | `https://mcp.box.com`                     | confidential, clientId+secret | client secret |
+| `atlassian` | `https://mcp.atlassian.com/v1/mcp/authv2` | DCR, public client            | none          |
 
 Per-server notes:
 
@@ -168,18 +170,17 @@ Per-server notes:
 
 ## Troubleshooting
 
-| Symptom                                 | Cause                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------- |
-| `redirect_uri_mismatch`                 | App's registered URI ≠ `http://127.0.0.1:19876/mcp/oauth/callback`     |
-| `invalid_client`                        | Wrong or unset client ID — check `${#VAR}` in a new shell              |
-| Consent succeeds, MCP still 401         | Server gates on an admin-minted client; app-level creds insufficient   |
-| "app not authorized" / "pending"        | Enterprise blocks unpublished apps; needs admin approval               |
-| Connects but no auth actually happening | `{env:VAR}` resolved empty — config implies auth that is not occurring |
-| Handshake never opens a browser         | Callback port 19876 occupied, or DCR rejected                          |
+| Symptom                                 | Cause                                                                |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `redirect_uri_mismatch`                 | App's registered URI ≠ `http://127.0.0.1:19876/mcp/oauth/callback`   |
+| `invalid_client`                        | Wrong or empty client ID or secret — check the file with `wc -c`     |
+| Consent succeeds, MCP still 401         | Server gates on an admin-minted client; app-level creds insufficient |
+| "app not authorized" / "pending"        | Enterprise blocks unpublished apps; needs admin approval             |
+| Connects but no auth actually happening | `{file:...}` resolved empty — a missing file raises no error         |
+| Handshake never opens a browser         | Callback port 19876 occupied, or DCR rejected                        |
 
-A server reporting `connected` does **not** prove authentication succeeded. Some
-servers accept anonymous requests and silently degrade to a free tier. Verify by
-checking `${#VAR}` is non-zero, or by calling a tool that requires identity.
+A server reporting `connected` does **not** prove authentication succeeded. Some servers accept
+anonymous requests and silently degrade to a free tier. Verify by calling a tool that requires identity.
 
 ---
 
@@ -187,8 +188,7 @@ checking `${#VAR}` is non-zero, or by calling a tool that requires identity.
 
 1. Probe (skill: `probing-mcp-oauth`) — five minutes, before writing anything.
 2. Choose placement: work tenant → `<work-repo>/.opencode/opencode.json`.
-3. If no DCR: create the OAuth app, store credentials in Keychain, export from
-   `~/.zshrc.local`, reference with `{env:VAR}`.
+3. If no DCR: create the OAuth app and store the client secret as in "Secrets".
 4. Pin `oauth.scope` from the server's advertised `scopes_supported`.
 5. `opencode mcp auth <name>` → `opencode mcp list`.
 6. Update the table above.

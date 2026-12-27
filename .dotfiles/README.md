@@ -101,11 +101,11 @@ Files and directories matching these patterns are gitignored:
 
 - `*.local` - E.g., `~/.zshrc.local`
 
-Use these for machine-specific settings, secrets, or overrides:
+Use these for machine-specific settings and overrides, not for keys or tokens (see `docs/runbooks/mcp-remote-server-setup.md`):
 
 ```sh
 # Machine-specific environment
-echo 'export WORK_EMAIL="me@company.com"' > ~/.zshrc.local
+echo 'export WORK_EMAIL="me@company.com"' >> ~/.zshrc.local
 
 # Local zsh customizations
 echo 'alias proj="cd ~/work/project"' >> ~/.zshrc.local
