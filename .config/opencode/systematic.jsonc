@@ -76,7 +76,7 @@
           "variant": "high"
         },
 
-        "orchestrator": { "model": "anthropic/claude-opus-5-6", "variant": "high" },
+        "orchestrator": { "model": "anthropic/claude-opus-5-6", "variant": "xhigh" },
         "oracle": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
         "councillor": { "model": "openai/gpt-6.2-sol" },
         "explorer": { "model": "anthropic/claude-haiku-5-5" },
@@ -141,8 +141,8 @@
           "variant": "high"
         },
 
-        "orchestrator": { "model": "openai/gpt-6.3-astra", "variant": "high" },
-        "oracle": { "model": "anthropic/claude-fable-5-2", "variant": "high" },
+        "orchestrator": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
+        "oracle": { "model": "anthropic/claude-fable-5-2", "variant": "xhigh" },
         "councillor": { "model": "openai/gpt-6.2-sol" },
         "explorer": { "model": "openai/gpt-6.1-terra" },
         "designer": { "model": "anthropic/claude-opus-5-6", "variant": "high" },
@@ -206,7 +206,7 @@
           "variant": "high"
         },
 
-        "orchestrator": { "model": "anthropic/claude-fable-5-2", "variant": "high" },
+        "orchestrator": { "model": "anthropic/claude-fable-5-2", "variant": "xhigh" },
         "oracle": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
         "councillor": { "model": "openai/gpt-6.2-sol" },
         "explorer": { "model": "anthropic/claude-haiku-5-5" },
@@ -284,8 +284,8 @@
   },
 
   "council_seats": {
-    "councillor-alpha": { "model": "anthropic/claude-opus-5-6", "variant": "high" },
-    "councillor-beta": { "model": "openai/gpt-6.2-sol", "variant": "high" },
+    "councillor-alpha": { "model": "anthropic/claude-opus-5-6", "variant": "xhigh" },
+    "councillor-beta": { "model": "openai/gpt-6.3-astra", "variant": "xhigh" },
     "councillor-gamma": { "model": "anthropic/claude-sonnet-5-6", "variant": "high" }
   },
 
@@ -296,6 +296,6 @@
     "enabled": true,
     "tools": "both",
     "project_skills": true,
-    "extra_tools": ["question", "systematic_search", "ctx_memory", "ctx_note", "ctx_search"]
+    "extra_tools": ["question", "systematic_search", "ctx_memory", "ctx_note", "ctx_search", "ctx_reduce", "ctx_expand"]
   }
 }
