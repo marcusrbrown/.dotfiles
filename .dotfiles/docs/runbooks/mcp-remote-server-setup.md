@@ -53,7 +53,7 @@ curl -s "$(…resource_metadata URL from step 1…)" | jq
 
 # 3. Authorization-server metadata → the decisive fields
 curl -s "https://<as-host>/.well-known/oauth-authorization-server" | jq \
-  '{registration_endpoint, token_endpoint_auth_methods_supported, scopes_supported}'
+  '{registration_endpoint, client_id_metadata_document_supported, token_endpoint_auth_methods_supported, scopes_supported}'
 ```
 
 Decision:
@@ -63,6 +63,9 @@ Decision:
 | present                 | yes                    | URL only — omit `oauth`, DCR self-registers |
 | present                 | no                     | DCR, but a secret is still issued           |
 | **absent**              | —                      | Pre-create an OAuth app; clientId + secret  |
+
+OpenCode tries CIMD before DCR. With `client_id_metadata_document_supported: true`, `none` in the
+auth methods and no `oauth.redirect_uri`, the URL alone works, whatever `registration_endpoint` says.
 
 Always read `scopes_supported` before authorizing, and pin `oauth.scope` explicitly
 when the server offers granular scopes. Servers that offer only a coarse scope give
@@ -81,14 +84,18 @@ put a work tenant URL or any credential in it.
 | `<work-repo>/.opencode/opencode.json`   | gitignored in that repo | Work servers — preferred                 |
 | `~/.local/state/opencode/private.jsonc` | ignored by allowlist    | User-wide private, via `OPENCODE_CONFIG` |
 
-Everything under `~/.config/` is **not** ignored by the dotfiles allowlist (`.config/`
-is allowlisted as a directory), so a "private" file there shows as untracked in
-`git status` and is one `git add -A` from being published. Only `~/.local/…` is
-ignored by default.
+The dotfiles allowlist opens `.config/`, so a new file there (`opencode.jsonc` included) is not
+ignored: `git status` hides it here, but `git add -A` publishes it. `~/.local/…` is ignored.
 
-Config layers deep-merge — global, then `OPENCODE_CONFIG`, then project,
-then `.opencode/` — so `mcp` entries from different layers coexist rather than
-clobber. Verified in `sst/opencode` `packages/opencode/src/config/config.ts`.
+The background service reads config, so set `OPENCODE_CONFIG` on the service, not in a terminal.
+OpenCode 2.6.6 reads it, though the V2 docs do not list it. This stops the service and running work:
+
+```sh
+opencode service set env OPENCODE_CONFIG "$HOME/.local/state/opencode/private.jsonc"
+```
+
+Later layers win: global, `OPENCODE_CONFIG`, project `opencode.json(c)` (outermost first), then
+`.opencode/`. Different `mcp.servers` names coexist; the same name replaces the whole server entry.
 
 ---
 
@@ -159,10 +166,10 @@ Per-server notes:
   it is an account-level toggle under Settings → Account → AI controls.
 - **Box** — no DCR. Credentials from the **Developer Console** (`app.box.com/developers/console`),
   Custom App → User Authentication (OAuth 2.0), redirect URI
-  `http://127.0.0.1:19876/mcp/oauth/callback`. The Admin Console path the docs
-  describe is not required. Only scope used is `root_readwrite`; there is no
-  read-only MCP scope. `ai.readwrite` is deliberately omitted so document content
-  is not routed to external model providers.
+  `http://127.0.0.1:19876/mcp/oauth/callback` (set it as `oauth.redirect_uri`; it is not
+  the default). The Admin Console path the docs describe is not required. Only scope used
+  is `root_readwrite`; there is no read-only MCP scope. `ai.readwrite` is deliberately
+  omitted so document content is not routed to external model providers.
 - **Atlassian** — must be `/v1/mcp/authv2`. `/v1/sse` was sunset 2026-06-30 and
   `/v1/mcp` serves no discovery metadata. Scopes are granular and separable;
   Compass and TWG scopes are omitted as unused.
@@ -173,12 +180,12 @@ Per-server notes:
 
 | Symptom                                 | Cause                                                                |
 | --------------------------------------- | -------------------------------------------------------------------- |
-| `redirect_uri_mismatch`                 | App's registered URI ≠ `http://127.0.0.1:19876/mcp/oauth/callback`   |
+| `redirect_uri_mismatch`                 | App's registered URI ≠ `oauth.redirect_uri`, or that key is unset    |
 | `invalid_client`                        | Wrong or empty client ID or secret — check the file with `wc -c`     |
 | Consent succeeds, MCP still 401         | Server gates on an admin-minted client; app-level creds insufficient |
 | "app not authorized" / "pending"        | Enterprise blocks unpublished apps; needs admin approval             |
 | Connects but no auth actually happening | `{file:...}` resolved empty — a missing file raises no error         |
-| Handshake never opens a browser         | Callback port 19876 occupied, or DCR rejected                        |
+| Handshake never opens a browser         | Pinned callback port occupied, or DCR rejected                       |
 
 A server reporting `connected` does **not** prove authentication succeeded. Some servers accept
 anonymous requests and silently degrade to a free tier. Verify by calling a tool that requires identity.
@@ -189,7 +196,7 @@ anonymous requests and silently degrade to a free tier. Verify by calling a tool
 
 1. Probe (skill: `probing-mcp-oauth`) — five minutes, before writing anything.
 2. Choose placement: work tenant → `<work-repo>/.opencode/opencode.json`.
-3. If no DCR: create the OAuth app and store the client secret as in "Secrets".
+3. If neither CIMD nor DCR: create the OAuth app and store the client secret as in "Secrets".
 4. Pin `oauth.scope` from the server's advertised `scopes_supported`.
 5. `opencode mcp auth <name>` → `opencode mcp list`.
 6. Update the table above.
