@@ -102,8 +102,8 @@ a config file or a command line. An environment key reaches every process starte
 included, and a command line lands in history. `{env:VAR}` reads the service's environment, not your terminal's.
 
 ```zsh
-(f=~/.config/infra/<service>.token; mkdir -p ~/.config/infra; touch $f; chmod 600 $f
- printf 'Key: '; IFS= read -rs key; printf '%s' "$key" > $f; echo)
+(f=~/.config/infra/<service>.token; mkdir -pm 700 ~/.config/infra && touch $f && chmod 600 $f &&
+ { printf 'Key: '; IFS= read -rs key; printf '%s' "$key" >| $f; echo; })
 ```
 
 ```jsonc
@@ -117,13 +117,14 @@ included, and a command line lands in history. `{env:VAR}` reads the service's e
 Keychain: store with `security add-generic-password -U -s <item> -a "$USER" -w` (`-w` last
 prompts). The prompt keeps only the first 128 characters and reports no error: put a longer key in a file. Command: `["sh", "-c", "<NAME>=$(security find-generic-password -s <item> -w) exec <server>"]`.
 
-Check without printing the key: `ls -l <file>` shows `-rw-------`, `wc -c < <file>` is not `0`.
+Check without printing the key: `ls -l <file>` shows `-rw-------`, `wc -c < <file>` is not `0`, nor exactly
+`128` (a longer key the Keychain prompt cut).
 Your own processes can still read the file or item; it is only kept out of their environment.
 
 Remove an old export:
 
 1. Store the key as above and change `{env:<NAME>}` to `{file:...}`. Keychain to file:
-   `mkdir -p ~/.config/infra; touch <file>; chmod 600 <file>; security find-generic-password -s <item> -w | tr -d '\n' > <file>`
+   `mkdir -pm 700 ~/.config/infra && touch <file> && chmod 600 <file> && security find-generic-password -s <item> -w | tr -d '\n' >| <file>`
 2. Delete the export from `~/.zshrc.local`. Also run `opencode service unset env <NAME>` if set there.
 3. Quit the terminal app (and tmux) and reopen it. `echo ${#<NAME>}` must print `0`.
 4. Run `opencode service restart` there (it stops running work): the service inherits that shell.
