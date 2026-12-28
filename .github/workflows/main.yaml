@@ -76,7 +76,7 @@ jobs:
       # caches that carry continuity between runs.
       - name: Install mise
         env:
-          MISE_VERSION: 2026.12.20 # renovate: datasource=github-releases packageName=jdx/mise
+          MISE_VERSION: 2026.12.21 # renovate: datasource=github-releases packageName=jdx/mise
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           cache: false
