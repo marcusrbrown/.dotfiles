@@ -413,6 +413,8 @@ jobs:
           opencode-config: ${{ secrets.OPENCODE_CONFIG }}
           systematic-config: ${{ vars.FRO_BOT_SYSTEMATIC_CONFIG }}
           prompt: ${{ env.PROMPT }}
+          # Fix runs open a pull request. In the default mode their edits are thrown away with the runner.
+          output-mode: ${{ github.event_name == 'schedule' && 'branch-pr' || 'auto' }}
           isolate-agent: true
           trace-endpoint: https://traces.fro.bot/marcusrbrown/v1/traces
           trace-headers: 'Authorization: Bearer ${{ secrets.FRO_BOT_TRACE_TOKEN }}'
