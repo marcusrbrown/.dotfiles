@@ -4,7 +4,7 @@
   "plugins": [
     "@cortexkit/opencode-anthropic-auth@2.29.0",
     "@cortexkit/opencode-openai-auth@1.32.0",
-    "@fro.bot/systematic@3.47.0",
+    "@fro.bot/systematic@3.48.0",
     "@cortexkit/opencode-magic-context@0.49.178",
     "@cortexkit/aft-opencode@0.75.0",
     "metacogs@0.4.1",
