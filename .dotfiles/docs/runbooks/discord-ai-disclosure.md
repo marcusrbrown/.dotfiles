@@ -1,7 +1,7 @@
 ---
 title: AI Disclosure — Fronomenal Discord Server
 audience: Members and prospective members of the Fronomenal Discord server
-last-updated: 2026-05-18
+last-updated: 2026-12-31
 canonical-source: docs/runbooks/discord-ai-disclosure.md (this file)
 publication-target: pinned message in a public-readable server channel (Unit 7)
 related-plan: docs/plans/2026-05-18-001-feat-discord-server-revival-plan.md
@@ -17,9 +17,11 @@ If you are reading this in the dotfiles repository, this is the version-controll
 ## TL;DR
 
 - A bot named **`Fro Bot#4027`** operates in this server with elevated read access to message content and member roster.
-- It is owned and controlled by Marcus. It does not transmit member data to third parties beyond the LLM providers listed below.
+- It is owned and controlled by Marcus. It does not transmit member data to third parties beyond the providers listed below.
 - An **admin-agent path** exists where Marcus invokes the bot's read-and-write tools through an OpenCode session for one-shot server-admin tasks. The admin-agent has the same access surface as the bot itself; what's different is the **invocation pattern** (ephemeral session, human-in-the-loop, not a persistent daemon).
-- A **gateway daemon path** exists where the same bot identity runs persistently (in the future, when the gateway is deployed). It will be limited by per-channel and per-role policy and rate-limits documented separately by the gateway implementation.
+- A **gateway daemon path** exists where the same bot identity runs all the time and answers mentions. It works only in channels Marcus has connected to a repository, and only for members with the allowed role or the Manage Channels permission.
+- Conversations with the bot are **saved outside Discord** so that it can continue them later. In a thread, that includes other people's earlier messages. See [what the gateway stores](#through-the-gateway-daemon-path).
+- A second bot, **`Fronomenal Bot`**, is used only by Marcus's own OpenCode sessions.
 
 ## Bots operating in the server
 
@@ -30,21 +32,28 @@ If you are reading this in the dotfiles repository, this is the version-controll
 - Role: `@Fro Bot` (managed)
 - Owner: Marcus R. Brown
 
+**`Fronomenal Bot`**
+
+- Type: Discord application bot
+- Permissions: view channels, read message history and send messages
+- Owner: Marcus R. Brown
+- Purpose: lets Marcus's OpenCode sessions read and post in the server under a separate identity from `Fro Bot`
+
 No other bots are currently in the server. If additional bots are added, this disclosure will be updated before they join.
 
 ## Enabled privileged intents
 
-Discord requires "privileged intents" to be explicitly granted by the bot owner. Each intent expands the data the bot sees beyond the public default. The intents currently enabled on `Fro Bot`'s application are:
+Discord requires "privileged intents" to be explicitly granted by the bot owner. Each intent expands the data the bot sees beyond the public default. The intents currently enabled on `Fro Bot`'s application are listed below. `Fronomenal Bot` has the same two enabled, for the same admin-agent tools.
 
 **`GUILD_MEMBERS` (Server Members)** — ✅ ON since 2026-05-18
 
 - Exposes: Roster — usernames, IDs, join dates, role assignments. Same data any guild member sees in the member list UI.
-- Why: Required by the chosen MCP server (`SaseQ/discord-mcp@v1.0.0`) — bot cannot start without it. This intent is part of the admin-agent path; gateway-daemon use also relies on it.
+- Why: Required by the chosen MCP server (`SaseQ/discord-mcp@v1.0.0`) — bot cannot start without it. This intent is part of the admin-agent path. The gateway daemon does not use it.
 
 **`MessageContent`** — ✅ ON since 2026-05-18
 
 - Exposes: The plain-text body of messages in any channel the bot can read.
-- Why: Required to archive historic channel content during the Phase 0 audit (Unit 2 of the revival plan). Without it, Discord redacts the `content` field for bots.
+- Why: Required to archive historic channel content during the Phase 0 audit (Unit 2 of the revival plan). Without it, Discord redacts the `content` field for bots. The gateway daemon uses it to read the earlier messages in a thread when someone mentions the bot there.
 
 **`PRESENCE`** — ⛔ OFF
 
@@ -64,10 +73,13 @@ The first audit pull (Unit 2 of the server revival plan) ran on 2026-05-18 **bef
 - **Retention:** Audit archives are kept for as long as they are useful for re-running the revival plan. After Phase 1 work is complete and no further audit-based revalidation is expected, archives are deleted. Currently no automated retention schedule; manual cleanup by Marcus.
 - **Mutations:** The admin-agent uses Discord's write APIs (create/delete channels, create/edit/delete roles, assign roles, send messages) only when Marcus explicitly directs it in an OpenCode session. Each write operation is confirmed in the OpenCode permission flow before it executes. Irreversible actions (channel delete, role delete, member remove, bulk message delete) require typed confirmation per the admin-agent runbook's R15c discipline.
 
-### Through the gateway daemon path (future, when deployed)
+### Through the gateway daemon path
 
-- **Reads:** Same intents (`GUILD_MEMBERS`, `MessageContent`). Per-channel policy will restrict which channels the daemon reacts to.
-- **Stores locally:** Daemon state (which slash commands are registered, current presence, etc.) — no message bodies stored persistently outside Discord.
+- **Starts work only when mentioned:** A member with the allowed role, or with the Manage Channels permission, mentions the bot in a connected channel or in a thread there.
+- **Reads:** The message that mentions it. When it has no saved conversation for a thread, such as the first time it is mentioned in one people were already using, it also reads that thread's earlier messages: up to the newest 100, and about 20,000 characters, whoever wrote them. Attachments are named, not read.
+- **Sends to an LLM provider:** Those messages with their senders' names, and files from the connected repository.
+- **Stores:** The conversation, including the messages it read, in Marcus's own Amazon S3 storage. There is one saved file for each connected repository. Later mentions in that channel can look up earlier conversations.
+- **Retention:** A conversation is removed once it has been unused for 30 days and is no longer among the repository's newest 50. Removal happens when the bot next runs for that repository, so conversations in a quiet channel can stay longer.
 - **Mutations:** Limited to slash-command responses, mention-handler responses, and any explicitly-allowed automation. Policy is enforced in the gateway daemon's source code, separately from this disclosure.
 
 ## Third-party processors
@@ -79,13 +91,18 @@ The admin-agent path passes message content from the bot through the OpenCode se
 - **OpenAI** — current generation of GPT models direct via OpenAI API
 - **OpenCode-Go** — current generation of DeepSeek + Moonshot models via OpenCode's hosted router
 
+The gateway daemon sends conversations to Anthropic, OpenAI or OpenCode Go, depending on the model in use. For OpenCode Go it can use only models listed as zero data retention and no training.
+
+**Amazon Web Services** stores the gateway's saved conversations (Amazon S3).
+
 Each provider's retention and training policy applies. Marcus does not enable training-on-input where the option is configurable. Members who do not want their messages potentially processed by any of the above should not post in channels Marcus can read (which is every public channel + any private channel the bot has been granted access to).
 
 ## Appeals + opt-out
 
 - If you do not want your messages processed by the admin-agent or the gateway daemon, contact Marcus directly and ask him to revoke the bot's access to the channel(s) you post in. Per-channel permission overrides can deny the bot view access on specific channels.
 - If you object to your data appearing in a Marcus-side archive that was already captured, contact Marcus and request deletion of that specific channel's archive file. Marcus will confirm deletion.
-- If you object to the bot operating in the server at all, you can leave the server. There is no continued bot processing of data once you are no longer a member (Discord stops sending member-related events for non-members).
+- If you want a conversation with the bot, or your messages in one, removed from the gateway's saved conversations, contact Marcus and name the channel or thread. Marcus will confirm deletion.
+- If you object to the bot operating in the server at all, you can leave the server. Discord stops sending the bot events about you once you are no longer a member. Conversations already saved stay until they are removed as described above.
 
 ## Updates
 
