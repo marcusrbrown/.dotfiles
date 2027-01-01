@@ -195,8 +195,8 @@ env:
        to identify opportunities for progressive improvement across the
        portfolio. Use `gh` CLI for all queries.
 
-       Scope: Only repos owned by marcusrbrown (not forks, not archived).
-       Run: `gh repo list marcusrbrown --no-archived --source -L 50 --json name,defaultBranchRef,pushedAt`
+       Scope: Only public repos owned by marcusrbrown (not forks, not archived).
+       Run: `gh repo list marcusrbrown --visibility public --no-archived --source -L 50 --json name,defaultBranchRef,pushedAt`
 
        For each active repo (pushed within 90 days), check:
        a. CI health: `gh run list -R marcusrbrown/{repo} -b {default_branch} -L 3 --json conclusion`
@@ -216,6 +216,13 @@ env:
        Omit any "Alerts" column from the Cross-Project Health table.
 
        Hard boundaries for this category:
+       - This report is public, so name only public repositories. Before you
+         name one, run `gh repo view <owner>/<repo> --json visibility` in this
+         run, and name it only if the result is PUBLIC. Leave out every other
+         repository and everything about it, and do not say that you left
+         something out. This also covers items carried over from an earlier
+         report, and it wins over any instruction to note a skipped
+         repository.
        - NEVER modify other repositories. Observation only.
        - NEVER open PRs, issues, or comments in other repositories.
        - NEVER clone or check out other repositories.
