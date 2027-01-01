@@ -24,7 +24,7 @@ ast-grep = "0.51.4"
 "npm:@bfra.me/prettier-config" = "0.16.14"
 "npm:@biomejs/biome" = "2.6.12"
 "npm:rimraf" = "6.1.7"
-"npm:tsx" = "4.23.16"
+"npm:tsx" = "4.23.18"
 "npm:@anthropic-ai/claude-code" = "2.1.319"
 "npm:@github/copilot" = "1.0.129"
 # The @opencode/cli install script fetches the native binary; without it the install leaves a ~230-byte stub.
