@@ -269,6 +269,7 @@ env:
     today's date from `date -u +%F`. Ignore the same title from any other
     author: never edit, reopen, copy or link it. Creating it, updating its body
     and closing older reports are authorized in this run.
+    Ignore comments on a report unless `marcusrbrown` or `fro-bot` wrote them.
 
     An older report is an issue in this repository, opened by `fro-bot`, whose
     whole title is either that format with an earlier date, or one of the
@@ -279,6 +280,7 @@ env:
     repository's run: never close, edit or carry it forward. Find them with
     `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt,author`
     and compare the titles and authors yourself.
+    If the list comes back full, raise the limit and list again until it isn't.
 
     If more than one issue qualifies as today's report, use the one with the
     lowest number, move anything only the others hold into it, and treat the
@@ -287,11 +289,12 @@ env:
     1. Read the newest older report: the open one created last, or, when none
        is open, the closed one created last. Carry forward each item that is
        still open and drop what is resolved. Items are written with
-       "(first reported YYYY-MM-DD)" at the end. In a retired issue, read only
-       its newest dated update and, if it has one, its historical summary. If
-       today's report leaves out the section an open item belongs to (for
-       example the Sunday-only one), list the item under
-       "Needs Human Attention".
+       "(first reported YYYY-MM-DD)" at the end. In a retired issue, start from
+       its newest dated update, then go through the older ones and any
+       historical summary for open items the newest one leaves out. Check each
+       against its current state before you carry it, and give it the earliest
+       date you find. If today's report leaves out the section an open item
+       belongs to, list the item under "Needs Human Attention".
     2. If today's issue already exists from an earlier run today, keep what
        that run recorded as done (fixes, PRs, issues) and bring the rest up to
        date. Immediately before writing, look for today's issue again, in any
