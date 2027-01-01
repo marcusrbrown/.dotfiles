@@ -86,7 +86,8 @@ env:
     DEDUPLICATION (applies to ALL categories)
     Before creating any new PR or issue, search for an existing open
     bot-authored PR/issue for the same root cause. Reuse or update the
-    existing item instead of creating a duplicate.
+    existing item instead of creating a duplicate. The daily report is the
+    exception: follow OUTPUT for it.
 
     SCOPE CAP
     If the smallest safe fix is not clearly minimal and reversible (e.g.,
@@ -233,7 +234,9 @@ env:
     - Never merge PRs, submit reviews/approvals, close/reopen PRs or
       issues, or modify branch protection. This workflow may only push
       fixes, open/update PRs, open/update issues, and comment on PRs when
-      a fix was pushed.
+      a fix was pushed. The one exception is the daily report (see OUTPUT):
+      reopen today's report if it is closed, and close older reports with
+      the one-line comment.
     - Never modify secrets, org settings, environments, or branch
       protection.
     - Never make checks pass by disabling tests, deleting failing
@@ -260,15 +263,54 @@ env:
     - `command_exists` guard for optional tool aliases/init.
     - No secrets, credentials, or machine-specific values in tracked files.
 
-    OUTPUT FORMAT — SINGLE SUMMARY ISSUE
-    After completing all work, find an existing open issue titled
-    "Daily Maintenance Report — YYYY-MM-DD" (using today's UTC date).
-    If it exists, update its body. If not, create it.
+    OUTPUT — ONE REPORT ISSUE PER DAY
+    Today's report is the issue opened by `fro-bot` and titled exactly
+    "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
+    today's date from `date -u +%F`. Ignore the same title from any other
+    author: never edit, reopen, copy or link it. Creating it, updating its body
+    and closing older reports are authorized in this run.
 
-    The issue body MUST use this structure. If a section has no rows, do
-    not emit an empty table — write "None." directly under that heading.
+    An older report is an issue in this repository, opened by `fro-bot`, whose
+    whole title is either that format with an earlier date, or one of the
+    retired titles: "Daily Maintenance Report" (only with a date). A date on a
+    retired title is " — YYYY-MM-DD", with or without " (UTC)".
+    A title that only resembles these is not a report: never close it and never
+    read it as one. A report issue in another repository belongs to that
+    repository's run: never close, edit or carry it forward. Find them with
+    `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt,author`
+    and compare the titles and authors yourself.
 
-    ## Daily Maintenance Report — YYYY-MM-DD (UTC)
+    If more than one issue qualifies as today's report, use the one with the
+    lowest number, move anything only the others hold into it, and treat the
+    others as older reports.
+
+    1. Read the newest older report: the open one created last, or, when none
+       is open, the closed one created last. Carry forward each item that is
+       still open and drop what is resolved. Items are written with
+       "(first reported YYYY-MM-DD)" at the end. In a retired issue, read only
+       its newest dated update and, if it has one, its historical summary. If
+       today's report leaves out the section an open item belongs to (for
+       example the Sunday-only one), list the item under
+       "Needs Human Attention".
+    2. If today's issue already exists from an earlier run today, keep what
+       that run recorded as done (fixes, PRs, issues) and bring the rest up to
+       date. Immediately before writing, look for today's issue again, in any
+       state. Build the whole report in a local file and write it to the issue
+       body with `--body-file`. If today's issue exists, in any state, update it
+       and make sure it is open; otherwise create it. Never put the report in a
+       comment.
+    3. Read the issue back. Only when it is open and holds the new report, close
+       every older open report with a one-line comment linking today's. If the
+       write failed, close nothing and say so in the run summary.
+
+    After a successful write, exactly one daily report is open in this
+    repository.
+
+    After completing all work, build the report with this structure. If a
+    section has no rows, do not emit an empty table — write "None." directly
+    under that heading.
+
+    ## Daily Fro Bot Report — YYYY-MM-DD (UTC)
 
     ### Errored PRs
     | PR | Failure | Fix | Status |
@@ -309,7 +351,8 @@ env:
     ### Needs Human Attention
     - [items that could not be auto-fixed, with context]
 
-    Do NOT create multiple issues. Do NOT comment on individual issues.
+    Do NOT create multiple report issues. Do NOT comment on individual
+    issues, except the one-line comment on each older report you close.
     Produce exactly one summary issue per run.
 
 jobs:
@@ -361,26 +404,6 @@ jobs:
             exit 1
           fi
           echo "sha=${head_sha}" >> "$GITHUB_OUTPUT"
-
-      - name: Close stale daily reports
-        if: github.event_name == 'schedule'
-        env:
-          GH_TOKEN: ${{ secrets.FRO_BOT_PAT }}
-        run: |
-          cutoff=$(date -u -d '3 days ago' '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null \
-                   || date -u -v-3d '+%Y-%m-%dT%H:%M:%SZ')
-          gh issue list -R "$GITHUB_REPOSITORY" \
-            --author fro-bot \
-            --state open \
-            --search "Daily Maintenance Report in:title" \
-            --json number,title,createdAt \
-            --jq ".[] | select(.createdAt < \"$cutoff\") | .number" \
-          | while read -r num; do
-              gh issue close "$num" -R "$GITHUB_REPOSITORY" \
-                --reason "not planned" \
-                --comment "Auto-closed: daily report older than 3 days."
-              echo "Closed #$num"
-            done
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
