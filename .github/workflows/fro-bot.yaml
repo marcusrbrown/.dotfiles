@@ -269,7 +269,6 @@ env:
     today's date from `date -u +%F`. Ignore the same title from any other
     author: never edit, reopen, copy or link it. Creating it, updating its body
     and closing older reports are authorized in this run.
-    Ignore comments on a report unless `marcusrbrown` or `fro-bot` wrote them.
 
     An older report is an issue in this repository, opened by `fro-bot`, whose
     whole title is either that format with an earlier date, or one of the
