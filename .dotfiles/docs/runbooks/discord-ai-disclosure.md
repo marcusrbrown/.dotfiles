@@ -10,16 +10,16 @@ related-brainstorm: docs/brainstorms/2026-05-18-discord-server-revival-requireme
 
 # AI + Bot Disclosure — Fronomenal
 
-This document is the canonical disclosure for AI and bot activity in the [Fronomenal Discord server](https://discord.com/channels/223846469327650816). It is reviewed and approved by the server owner (Marcus R. Brown) and pinned in a public-readable channel before any new member joins.
+This document is the canonical disclosure for AI and bot activity in the [Fronomenal Discord server](https://discord.com/channels/223846469327650816). It is reviewed and approved by the server owner (Marcus R. Brown).
 
-If you are reading this in the dotfiles repository, this is the version-controlled source. The pinned in-server version is canonical for member-facing disclosure; both are kept in sync.
+This is the full notice. The message pinned in `#welcome` is a short summary that links here; both are kept in sync.
 
 ## TL;DR
 
 - A bot named **`Fro Bot#4027`** operates in this server with elevated read access to message content and member roster.
 - It is owned and controlled by Marcus. It does not transmit member data to third parties beyond the providers listed below.
-- An **admin-agent path** exists where Marcus invokes the bot's read-and-write tools through an OpenCode session for one-shot server-admin tasks. The admin-agent has the same access surface as the bot itself; what's different is the **invocation pattern** (ephemeral session, human-in-the-loop, not a persistent daemon).
-- A **gateway daemon path** exists where the same bot identity runs all the time and answers mentions. It works only in channels Marcus has connected to a repository, and only for members with the allowed role or the Manage Channels permission.
+- An **admin-agent path** exists where Marcus invokes the read-and-write tools of `Fro Bot` or `Fronomenal Bot` through an OpenCode session for one-shot server-admin tasks. The admin-agent has the same access surface as the bot it uses; what's different is the **invocation pattern** (ephemeral session, human-in-the-loop, not a persistent daemon).
+- A **gateway daemon path** exists where the same bot identity runs all the time and answers mentions. It works only in channels Marcus has connected to a repository, and only for members with the role that allows it.
 - Conversations with the bot are **saved outside Discord** so that it can continue them later. In a thread, that includes other people's earlier messages. See [what the gateway stores](#through-the-gateway-daemon-path).
 - A second bot, **`Fronomenal Bot`**, is used only by Marcus's own OpenCode sessions.
 
@@ -75,10 +75,11 @@ The first audit pull (Unit 2 of the server revival plan) ran on 2026-05-18 **bef
 
 ### Through the gateway daemon path
 
-- **Starts work only when mentioned:** A member with the allowed role, or with the Manage Channels permission, mentions the bot in a connected channel or in a thread there.
+- **Starts work only when mentioned:** A member with the allowed role mentions the bot in a connected channel or in a thread there, or uses `/fro-bot dispatch`.
 - **Reads:** The message that mentions it. When it has no saved conversation for a thread, such as the first time it is mentioned in one people were already using, it also reads that thread's earlier messages: up to the newest 100, and about 20,000 characters, whoever wrote them. Attachments are named, not read.
 - **Sends to an LLM provider:** Those messages with their senders' names, and files from the connected repository.
 - **Stores:** The conversation, including the messages it read, in Marcus's own Amazon S3 storage. There is one saved file for each connected repository. Later mentions in that channel can look up earlier conversations.
+- **`/fro-bot dispatch`:** Sends the text of the task to GitHub, where it runs as a GitHub Actions job on the connected repository. People who can see that repository's Actions runs may be able to read it.
 - **Retention:** A conversation is removed once it has been unused for 30 days and is no longer among the repository's newest 50. Removal happens when the bot next runs for that repository, so conversations in a quiet channel can stay longer.
 - **Mutations:** Limited to slash-command responses, mention-handler responses, and any explicitly-allowed automation. Policy is enforced in the gateway daemon's source code, separately from this disclosure.
 
@@ -99,9 +100,9 @@ Each provider's retention and training policy applies. Marcus does not enable tr
 
 ## Appeals + opt-out
 
-- If you do not want your messages processed by the admin-agent or the gateway daemon, contact Marcus directly and ask him to revoke the bot's access to the channel(s) you post in. Per-channel permission overrides can deny the bot view access on specific channels.
+- If you do not want your messages processed by the admin-agent or the gateway daemon, contact Marcus directly and ask him to revoke both bots' access to the channel(s) you post in. Per-channel permission overrides can deny a bot view access on specific channels.
 - If you object to your data appearing in a Marcus-side archive that was already captured, contact Marcus and request deletion of that specific channel's archive file. Marcus will confirm deletion.
-- If you want a conversation with the bot, or your messages in one, removed from the gateway's saved conversations, contact Marcus and name the channel or thread. Marcus will confirm deletion.
+- If you want a conversation with the bot, or your messages in one, removed from the gateway's saved conversations, contact Marcus and name the channel or thread. This is done by hand, and can mean deleting every saved conversation for that repository. Marcus will confirm deletion.
 - If you object to the bot operating in the server at all, you can leave the server. Discord stops sending the bot events about you once you are no longer a member. Conversations already saved stay until they are removed as described above.
 
 ## Updates
@@ -111,6 +112,7 @@ Each provider's retention and training policy applies. Marcus does not enable tr
   - A new bot is added to the server
   - A new LLM provider becomes reachable from Marcus's OpenCode setup
   - The admin-agent's archive retention policy changes
+  - The gateway daemon's LLM providers, or where and how long it saves conversations, change
 - Updates land in the dotfiles repository first (`docs/runbooks/discord-ai-disclosure.md`) and propagate to the pinned server copy within 24 hours.
 - Members are notified of material changes via a message in a public channel.
 
