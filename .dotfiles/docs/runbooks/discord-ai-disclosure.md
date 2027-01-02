@@ -79,7 +79,7 @@ The first audit pull (Unit 2 of the server revival plan) ran on 2026-05-18 **bef
 - **Reads:** The message that mentions it and, if that message is a reply, the message it replies to, whoever wrote it. When it has no saved conversation for a thread, such as the first time it is mentioned in one people were already using, it also reads that thread's earlier messages: up to the newest 100, and about 20,000 characters, whoever wrote them.
 - **Reads attached files:** Up to 5 images and PDFs from the message that mentions it and the one it replies to (5 MB each, 15 MB together). Other files, and files in a thread's earlier messages, are listed with a link, and the bot can download them if it needs them.
 - **Sends to an LLM provider:** Those messages with their senders' names, those images and PDFs, what it reads from other files, and files from the connected repository.
-- **Stores:** The conversation, including the messages, images and PDFs it read, in Marcus's own Amazon S3 storage. There is one saved file for each connected repository. Later mentions in that channel can look up earlier conversations.
+- **Stores:** The conversation, including the messages, images and PDFs it read and the content of other files it opened, in Marcus's own Amazon S3 storage. There is one saved file for each connected repository. Later mentions in that channel can look up earlier conversations.
 - **`/fro-bot dispatch`:** Sends the text of the task to GitHub, where it runs as a GitHub Actions job on the connected repository. People who can see that repository's Actions runs may be able to read it.
 - **GitHub:** When Marcus has turned on its GitHub access, a run can push branches, open pull requests and comment on GitHub as `fro-bot`. Much of that is public, and it can quote the conversation it came from.
 - **Retention:** A conversation is removed once it has been unused for 30 days and is no longer among the repository's newest 50. Removal happens when the bot next runs for that repository, so conversations in a quiet channel can stay longer.
@@ -107,6 +107,7 @@ Each provider's retention and training policy applies. Marcus does not enable tr
 - If you do not want your messages processed by the admin-agent or the gateway daemon, contact Marcus directly and ask him to revoke both bots' access to the channel(s) you post in. Per-channel permission overrides can deny a bot view access on specific channels.
 - If you object to your data appearing in a Marcus-side archive that was already captured, contact Marcus and request deletion of that specific channel's archive file. Marcus will confirm deletion.
 - If you want a conversation with the bot, or your messages in one, removed from the gateway's saved conversations, contact Marcus and name the channel or thread. This is done by hand, and can mean deleting every saved conversation for that repository. Marcus will confirm deletion.
+- If a run has quoted you on GitHub, in a pull request or a comment, contact Marcus and ask him to remove it. Copies made while it was public can remain.
 - If you object to the bot operating in the server at all, you can leave the server. Discord stops sending the bot events about you once you are no longer a member. Conversations already saved stay until they are removed as described above.
 
 ## Updates
